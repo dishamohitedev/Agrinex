@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:beej2bazaar_mobile/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -17,14 +18,13 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _emailCtrl = TextEditingController();
-  final _passwordCtrl = TextEditingController();
-  final _confirmPasswordCtrl = TextEditingController();
+  final _otpCtrl = TextEditingController();
 
   late bool _isSignUp;
-  bool _obscurePassword = true;
-  bool _obscureConfirm = true;
+  bool _otpSent = false;
   bool _submitting = false;
   String? _error;
+  String? _info;
 
   @override
   void initState() {
@@ -35,78 +35,145 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void dispose() {
     _emailCtrl.dispose();
-    _passwordCtrl.dispose();
-    _confirmPasswordCtrl.dispose();
+    _otpCtrl.dispose();
     super.dispose();
   }
 
-  String? _validateInputs() {
+  String? _validateEmail() {
     final email = _emailCtrl.text.trim();
-    final password = _passwordCtrl.text;
-
-    if (email.isEmpty || password.isEmpty) {
-      return 'Please fill in all fields.';
+    if (email.isEmpty) {
+      return 'Please enter your email address.';
     }
     final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
     if (!emailRegex.hasMatch(email)) {
       return 'Please enter a valid email address.';
     }
-    if (password.length < 6) {
-      return 'Password must be at least 6 characters.';
-    }
-    if (_isSignUp && password != _confirmPasswordCtrl.text) {
-      return 'Passwords do not match.';
-    }
     return null;
   }
 
-  Future<void> _submit() async {
-    final validationError = _validateInputs();
-    if (validationError != null) {
-      setState(() => _error = validationError);
+  Future<void> _sendOtp() async {
+    final emailError = _validateEmail();
+    if (emailError != null) {
+      setState(() {
+        _error = emailError;
+        _info = null;
+      });
       return;
     }
 
     setState(() {
       _submitting = true;
       _error = null;
+      _info = null;
     });
 
     final auth = context.read<AuthController>();
     final email = _emailCtrl.text.trim();
-    final password = _passwordCtrl.text;
 
     try {
-      if (_isSignUp) {
-        await auth.signUpWithEmail(email: email, password: password);
-      } else {
-        await auth.loginWithEmail(email: email, password: password);
+      await auth.requestEmailOtp(email: email);
+      if (mounted) {
+        setState(() {
+          _otpSent = true;
+          _info = 'A 6-digit OTP has been sent to $email.';
+        });
       }
     } on ApiException catch (e) {
       if (mounted) {
-        setState(() => _error = e.message);
+        setState(() {
+          _error = e.statusCode == 404
+              ? 'Email OTP is not enabled on the server yet. Please deploy the /auth/email-otp endpoints.'
+              : e.message;
+        });
       }
     } catch (_) {
       if (mounted) {
-        setState(
-          () => _error = _isSignUp
-              ? 'Registration failed. Check if email is already in use.'
-              : 'Invalid email or password.',
-        );
+        setState(() => _error = 'Failed to send OTP. Please try again.');
       }
     } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  Future<void> _verifyOtp() async {
+    final otp = _otpCtrl.text.trim();
+    if (otp.length < 6) {
+      setState(() {
+        _error = 'Please enter the 6-digit OTP sent to your email.';
+        _info = null;
+      });
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _error = null;
+      _info = null;
+    });
+
+    final auth = context.read<AuthController>();
+    final email = _emailCtrl.text.trim();
+
+    try {
+      await auth.verifyEmailOtp(email: email, otp: otp);
+    } on ApiException catch (e) {
       if (mounted) {
-        setState(() => _submitting = false);
+        setState(() {
+          _error = e.statusCode == 404
+              ? 'Email OTP verification is not enabled on the server yet.'
+              : e.message;
+        });
       }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Invalid or expired OTP. Please try again.');
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
   void _toggleMode() {
     setState(() {
       _isSignUp = !_isSignUp;
+      _otpSent = false;
+      _otpCtrl.clear();
       _error = null;
-      _confirmPasswordCtrl.clear();
+      _info = null;
     });
+  }
+
+  void _changeEmail() {
+    setState(() {
+      _otpSent = false;
+      _otpCtrl.clear();
+      _error = null;
+      _info = null;
+    });
+  }
+
+  InputDecoration _fieldDecoration({
+    required String hintText,
+    required IconData icon,
+  }) {
+    return InputDecoration(
+      hintText: hintText,
+      filled: true,
+      fillColor: AppTheme.pureWhite,
+      prefixIcon: Icon(icon, color: AppTheme.walnutBrown),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: AppTheme.emerald, width: 1.8),
+      ),
+    );
   }
 
   @override
@@ -232,8 +299,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 6),
                       Text(
                         _isSignUp
-                            ? 'Enter your details below to register a new farmer account.'
-                            : 'Sign in to access your dashboard, recommendations, and irrigation setup.',
+                            ? 'Enter your email address to receive a 6-digit OTP — no password needed.'
+                            : 'Sign in quickly with a 6-digit OTP sent to your email — no password to remember.',
                         style: const TextStyle(
                           color: AppTheme.walnutBrown,
                           fontSize: 13,
@@ -254,78 +321,22 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 6),
                       TextField(
                         controller: _emailCtrl,
-                        enabled: !_submitting,
+                        enabled: !_submitting && !_otpSent,
                         keyboardType: TextInputType.emailAddress,
                         autocorrect: false,
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                          hintText: 'name@example.com',
-                          filled: true,
-                          fillColor: AppTheme.pureWhite,
-                          prefixIcon: const Icon(Icons.mail_outline, color: AppTheme.walnutBrown),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: const BorderSide(color: AppTheme.emerald, width: 1.8),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'PASSWORD',
-                        style: TextStyle(
-                          color: AppTheme.walnutBrown,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _passwordCtrl,
-                        enabled: !_submitting,
-                        obscureText: _obscurePassword,
-                        textInputAction: _isSignUp ? TextInputAction.next : TextInputAction.done,
+                        textInputAction: _otpSent ? TextInputAction.next : TextInputAction.done,
                         onSubmitted: (_) {
-                          if (!_isSignUp) _submit();
+                          if (!_otpSent) _sendOtp();
                         },
-                        decoration: InputDecoration(
-                          hintText: '••••••••',
-                          filled: true,
-                          fillColor: AppTheme.pureWhite,
-                          prefixIcon: const Icon(Icons.lock_outline, color: AppTheme.walnutBrown),
-                          suffixIcon: IconButton(
-                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                            icon: Icon(
-                              _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                              color: AppTheme.walnutBrown,
-                            ),
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: const BorderSide(color: AppTheme.emerald, width: 1.8),
-                          ),
+                        decoration: _fieldDecoration(
+                          hintText: 'name@example.com',
+                          icon: Icons.mail_outline,
                         ),
                       ),
-                      if (_isSignUp) ...[
+                      if (_otpSent) ...[
                         const SizedBox(height: 16),
                         const Text(
-                          'CONFIRM PASSWORD',
+                          '6-DIGIT EMAIL OTP',
                           style: TextStyle(
                             color: AppTheme.walnutBrown,
                             fontSize: 11,
@@ -335,34 +346,34 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 6),
                         TextField(
-                          controller: _confirmPasswordCtrl,
+                          controller: _otpCtrl,
                           enabled: !_submitting,
-                          obscureText: _obscureConfirm,
+                          keyboardType: TextInputType.number,
+                          maxLength: 6,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                           textInputAction: TextInputAction.done,
-                          onSubmitted: (_) => _submit(),
-                          decoration: InputDecoration(
-                            hintText: '••••••••',
-                            filled: true,
-                            fillColor: AppTheme.pureWhite,
-                            prefixIcon: const Icon(Icons.lock_reset_outlined, color: AppTheme.walnutBrown),
-                            suffixIcon: IconButton(
-                              onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
-                              icon: Icon(
-                                _obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                color: AppTheme.walnutBrown,
-                              ),
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              borderSide: const BorderSide(color: AppTheme.emerald, width: 1.8),
+                          onSubmitted: (_) => _verifyOtp(),
+                          decoration: _fieldDecoration(
+                            hintText: '123456',
+                            icon: Icons.mark_email_read_outlined,
+                          ).copyWith(counterText: ''),
+                        ),
+                      ],
+                      if (_info != null) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppTheme.emerald.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppTheme.emerald.withValues(alpha: 0.28)),
+                          ),
+                          child: Text(
+                            _info!,
+                            style: const TextStyle(
+                              color: AppTheme.emerald,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
                             ),
                           ),
                         ),
@@ -398,7 +409,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        onPressed: _submitting ? null : _submit,
+                        onPressed: _submitting ? null : (_otpSent ? _verifyOtp : _sendOtp),
                         child: _submitting
                             ? const SizedBox(
                                 height: 20,
@@ -409,7 +420,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               )
                             : Text(
-                                _isSignUp ? 'REGISTER & CONTINUE' : 'SIGN IN',
+                                _otpSent
+                                    ? 'VERIFY & CONTINUE'
+                                    : (_isSignUp ? 'SEND REGISTRATION OTP' : 'SEND OTP'),
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w900,
@@ -417,7 +430,23 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                       ),
-                      const SizedBox(height: 12),
+                      if (_otpSent) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            TextButton(
+                              onPressed: _submitting ? null : _changeEmail,
+                              child: const Text('Change Email'),
+                            ),
+                            TextButton(
+                              onPressed: _submitting ? null : _sendOtp,
+                              child: const Text('Resend OTP'),
+                            ),
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 8),
                       TextButton(
                         style: TextButton.styleFrom(foregroundColor: AppTheme.emerald),
                         onPressed: _submitting ? null : _toggleMode,

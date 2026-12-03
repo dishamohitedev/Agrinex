@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/auth_controller.dart';
 import '../../../data/services/api_client.dart';
+import '../../../data/services/location_helper.dart';
+import '../../../data/services/soil_report_store.dart';
 import '../../core/theme/app_theme.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -16,20 +21,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentStep = 1;
   bool _loadingCrops = false;
   bool _submitting = false;
+  bool _detectingGps = false;
   String? _error;
 
+  // Step 1: Location & Language
   final _nameCtrl = TextEditingController();
   final _stateCtrl = TextEditingController(text: 'Maharashtra');
   final _districtCtrl = TextEditingController(text: 'Nashik');
   final _talukaCtrl = TextEditingController(text: 'Lasalgaon');
   final _villageCtrl = TextEditingController();
-  final _farmSizeCtrl = TextEditingController(text: '2.0');
-
+  bool _useGpsLocation = false;
+  double? _latitude;
+  double? _longitude;
   String _language = 'Marathi';
-  String _soilType = 'Black Clay Soil (Regur)';
+
+  // Step 2: Farm & Soil Details
+  final _farmSizeCtrl = TextEditingController(text: '2.0');
   String _irrigation = 'Drip';
   final List<String> _selectedGoals = ['Maximize Yield'];
+  bool _hasSoilReport = true;
+  String? _soilReportPath;
 
+  // Manual soil fallback fields (shown only when _hasSoilReport == false)
+  String _soilType = 'Black';
+  final _previousCropCtrl = TextEditingController();
+  final _phCtrl = TextEditingController();
+  final _nCtrl = TextEditingController();
+  final _pCtrl = TextEditingController();
+  final _kCtrl = TextEditingController();
+  final _ocCtrl = TextEditingController();
+
+  // Step 3: Current Crop Track
   List<Map<String, dynamic>> _crops = [];
   String _currentCropId = '';
   String _growthStage = 'Sowing / Germination';
@@ -45,11 +67,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   ];
 
   static const _soilOptions = [
-    'Black Clay Soil (Regur)',
-    'Red Sandy Loam',
-    'Laterite / Gravelly',
-    'Alluvial / Loamy Silts',
-    'Clay Loam',
+    'Black',
+    'Alluvial',
+    'Red',
+    'Loamy',
+    'Clayey',
+    'Sandy',
   ];
 
   static const _irrigationOptions = [
@@ -86,6 +109,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _talukaCtrl.dispose();
     _villageCtrl.dispose();
     _farmSizeCtrl.dispose();
+    _previousCropCtrl.dispose();
+    _phCtrl.dispose();
+    _nCtrl.dispose();
+    _pCtrl.dispose();
+    _kCtrl.dispose();
+    _ocCtrl.dispose();
     super.dispose();
   }
 
@@ -108,6 +137,42 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
+  Future<void> _detectLocation() async {
+    setState(() {
+      _detectingGps = true;
+      _error = null;
+    });
+    try {
+      final loc = await LocationHelper.detectCurrentLocation();
+      if (!mounted) return;
+      setState(() {
+        _latitude = loc.latitude;
+        _longitude = loc.longitude;
+        if (loc.state.isNotEmpty) _stateCtrl.text = loc.state;
+        if (loc.district.isNotEmpty) _districtCtrl.text = loc.district;
+        if (loc.taluka.isNotEmpty) _talukaCtrl.text = loc.taluka;
+        if (loc.village.isNotEmpty) _villageCtrl.text = loc.village;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => _detectingGps = false);
+    }
+  }
+
+  Future<void> _pickSoilReport(ImageSource source) async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1600);
+    if (picked != null && mounted) {
+      setState(() {
+        _soilReportPath = picked.path;
+        _error = null;
+      });
+    }
+  }
+
   void _toggleGoal(String goal) {
     setState(() {
       if (_selectedGoals.contains(goal)) {
@@ -121,12 +186,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _nextStep() {
     setState(() => _error = null);
     if (_currentStep == 1) {
-      if (_nameCtrl.text.trim().isEmpty ||
-          _stateCtrl.text.trim().isEmpty ||
+      if (_nameCtrl.text.trim().isEmpty) {
+        setState(() => _error = 'Please enter your name.');
+        return;
+      }
+      if (_useGpsLocation && (_latitude == null || _longitude == null)) {
+        setState(() => _error = 'Tap "Detect My Location via GPS" or switch to Enter Manually.');
+        return;
+      }
+      if (_stateCtrl.text.trim().isEmpty ||
           _districtCtrl.text.trim().isEmpty ||
           _talukaCtrl.text.trim().isEmpty ||
           _villageCtrl.text.trim().isEmpty) {
-        setState(() => _error = 'Please fill in all location details and name.');
+        setState(() => _error = 'Please fill in your State, District, Taluka, and Village.');
         return;
       }
     }
@@ -138,6 +210,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       }
       if (_selectedGoals.isEmpty) {
         setState(() => _error = 'Please select at least one farming goal.');
+        return;
+      }
+      if (_hasSoilReport && _soilReportPath == null) {
+        setState(() => _error = 'Please upload your soil report photo or choose "No, Enter Manually".');
         return;
       }
     }
@@ -185,16 +261,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _submitting = true;
     });
 
+    final auth = context.read<AuthController>();
+    final api = context.read<ApiClient>();
+    final village = _villageCtrl.text.trim();
+    final expectedFarmName = '${village.isNotEmpty ? village : 'Main'} Farm';
+
     final payload = <String, dynamic>{
       'full_name': _nameCtrl.text.trim(),
       'language': _language,
       'state': _stateCtrl.text.trim(),
       'district': _districtCtrl.text.trim(),
       'taluka': _talukaCtrl.text.trim(),
-      'village': _villageCtrl.text.trim(),
+      'village': village,
+      'latitude': _latitude,
+      'longitude': _longitude,
       'farm_size': double.parse(_farmSizeCtrl.text.trim()),
       'farm_unit': 'acre',
-      'soil_type': _soilType,
+      'soil_type': _hasSoilReport ? 'Black' : _soilType,
       'irrigation': _irrigation,
       'farming_goals': List<String>.from(_selectedGoals),
       'current_crop_id': _currentCropId.isNotEmpty ? _currentCropId : null,
@@ -208,7 +291,82 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     };
 
     try {
-      await context.read<AuthController>().submitOnboarding(payload);
+      await auth.submitOnboarding(payload);
+
+      String farmId = '';
+      String farmName = expectedFarmName;
+      try {
+        final farms = await api.get('/farms');
+        if (farms is List && farms.isNotEmpty) {
+          final first = farms.first as Map<String, dynamic>;
+          farmId = (first['id'] ?? '').toString();
+          farmName = (first['name'] ?? expectedFarmName).toString();
+        }
+      } catch (_) {}
+
+      if (_hasSoilReport && _soilReportPath != null) {
+        final savedPath = await SoilReportStore.saveReportImage(
+          farmId: farmId,
+          farmName: farmName,
+          sourcePath: _soilReportPath!,
+        );
+        Map<String, dynamic> extracted = {};
+        if (farmId.isNotEmpty) {
+          try {
+            final res = await api.uploadMultipart(
+              '/farms/$farmId/soil-report',
+              fileField: 'file',
+              filePath: savedPath,
+            );
+            if (res is Map<String, dynamic>) {
+              extracted = res;
+            }
+          } catch (_) {}
+        }
+        final soilBody = <String, dynamic>{
+          'soil_type': (extracted['soil_type'] ?? 'Black').toString(),
+          'ph': extracted['ph'],
+          'n': extracted['n'],
+          'p': extracted['p'],
+          'k': extracted['k'],
+          'oc': extracted['oc'],
+          'source': 'report',
+          'report_file_path': extracted['report_file_path'] ?? savedPath,
+          'confirmed_by_farmer': true,
+        };
+        if (farmId.isNotEmpty) {
+          try {
+            await api.put('/farms/$farmId/soil', body: soilBody);
+          } catch (_) {}
+        }
+        await SoilReportStore.saveSoilCache(
+          farmId: farmId,
+          farmName: farmName,
+          soilBody: soilBody,
+        );
+      } else {
+        final soilBody = <String, dynamic>{
+          'soil_type': _soilType,
+          'ph': double.tryParse(_phCtrl.text),
+          'n': double.tryParse(_nCtrl.text),
+          'p': double.tryParse(_pCtrl.text),
+          'k': double.tryParse(_kCtrl.text),
+          'oc': double.tryParse(_ocCtrl.text),
+          'previous_crop': _previousCropCtrl.text.trim(),
+          'source': 'manual',
+          'confirmed_by_farmer': true,
+        };
+        if (farmId.isNotEmpty) {
+          try {
+            await api.put('/farms/$farmId/soil', body: soilBody);
+          } catch (_) {}
+        }
+        await SoilReportStore.saveSoilCache(
+          farmId: farmId,
+          farmName: farmName,
+          soilBody: soilBody,
+        );
+      }
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
@@ -537,6 +695,47 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
+  Widget _buildChoiceOption({
+    required IconData icon,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? AppTheme.emerald.withValues(alpha: 0.12) : AppTheme.boneLight.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? AppTheme.emerald : AppTheme.walnutBrown.withValues(alpha: 0.15),
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18, color: selected ? AppTheme.emerald : AppTheme.walnutBrown),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: selected ? AppTheme.emerald : AppTheme.bottleGreen,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildStep1() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -575,6 +774,55 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             }
           },
         ),
+        const SizedBox(height: 16),
+        _fieldLabel('FARM LOCATION METHOD'),
+        Row(
+          children: [
+            Expanded(
+              child: _buildChoiceOption(
+                icon: Icons.my_location,
+                label: 'Use GPS',
+                selected: _useGpsLocation,
+                onTap: () => setState(() => _useGpsLocation = true),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildChoiceOption(
+                icon: Icons.edit_location_alt_outlined,
+                label: 'Enter Manually',
+                selected: !_useGpsLocation,
+                onTap: () => setState(() => _useGpsLocation = false),
+              ),
+            ),
+          ],
+        ),
+        if (_useGpsLocation) ...[
+          const SizedBox(height: 12),
+          ElevatedButton.icon(
+            onPressed: _detectingGps ? null : _detectLocation,
+            icon: _detectingGps
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.pureWhite),
+                  )
+                : const Icon(Icons.gps_fixed),
+            label: Text(
+              _detectingGps
+                  ? 'Detecting Farm Location...'
+                  : _latitude != null
+                      ? 'GPS Detected (${_latitude!.toStringAsFixed(3)}, ${_longitude!.toStringAsFixed(3)})'
+                      : 'Detect My Location via GPS',
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.emerald,
+              foregroundColor: AppTheme.pureWhite,
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         Row(
           children: [
@@ -620,26 +868,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Icons.agriculture_outlined,
           AppTheme.emerald.withValues(alpha: 0.1),
           AppTheme.emerald,
-          'Farm details',
-          'Soil type, water source and primary targets',
+          'Farm & Soil Details',
+          'Upload your soil report or enter farm details manually',
         ),
         _fieldLabel('FARM SIZE (ACRES)'),
         TextField(
           controller: _farmSizeCtrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: _inputDecoration(hint: '2.0'),
-        ),
-        const SizedBox(height: 14),
-        _fieldLabel('SOIL TYPE'),
-        DropdownButtonFormField<String>(
-          initialValue: _soilType,
-          decoration: _inputDecoration(),
-          items: _soilOptions
-              .map((opt) => DropdownMenuItem(value: opt, child: Text(opt)))
-              .toList(),
-          onChanged: (val) {
-            if (val != null) setState(() => _soilType = val);
-          },
         ),
         const SizedBox(height: 14),
         _fieldLabel('IRRIGATION SETUP'),
@@ -653,6 +889,186 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             if (val != null) setState(() => _irrigation = val);
           },
         ),
+        const SizedBox(height: 16),
+        _fieldLabel('DO YOU HAVE A SOIL REPORT?'),
+        Row(
+          children: [
+            Expanded(
+              child: _buildChoiceOption(
+                icon: Icons.upload_file,
+                label: 'Yes, Upload Report',
+                selected: _hasSoilReport,
+                onTap: () => setState(() => _hasSoilReport = true),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildChoiceOption(
+                icon: Icons.edit_note,
+                label: 'No, Enter Manually',
+                selected: !_hasSoilReport,
+                onTap: () => setState(() => _hasSoilReport = false),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (_hasSoilReport) ...[
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _pickSoilReport(ImageSource.camera),
+                  icon: const Icon(Icons.photo_camera, size: 18),
+                  label: const Text('Camera'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _pickSoilReport(ImageSource.gallery),
+                  icon: const Icon(Icons.photo_library, size: 18),
+                  label: const Text('Gallery'),
+                ),
+              ),
+            ],
+          ),
+          if (_soilReportPath != null && File(_soilReportPath!).existsSync()) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppTheme.emerald.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppTheme.emerald.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.file(
+                      File(_soilReportPath!),
+                      width: 48,
+                      height: 48,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Soil report attached. You can view or edit it later in My Farm Profile.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.emerald,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 18, color: AppTheme.walnutBrown),
+                    onPressed: () => setState(() => _soilReportPath = null),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ] else ...[
+          _fieldLabel('SOIL TYPE'),
+          DropdownButtonFormField<String>(
+            initialValue: _soilType,
+            decoration: _inputDecoration(),
+            items: _soilOptions
+                .map((opt) => DropdownMenuItem(value: opt, child: Text(opt)))
+                .toList(),
+            onChanged: (val) {
+              if (val != null) setState(() => _soilType = val);
+            },
+          ),
+          const SizedBox(height: 12),
+          _fieldLabel('PREVIOUS CROP'),
+          TextField(
+            controller: _previousCropCtrl,
+            decoration: _inputDecoration(hint: 'e.g. Soybean, Onion, Wheat'),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _fieldLabel('pH (OPTIONAL)'),
+                    TextField(
+                      controller: _phCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: _inputDecoration(hint: '6.8'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _fieldLabel('ORGANIC CARBON %'),
+                    TextField(
+                      controller: _ocCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: _inputDecoration(hint: '0.6'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _fieldLabel('N (kg/ha)'),
+                    TextField(
+                      controller: _nCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: _inputDecoration(hint: '240'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _fieldLabel('P (kg/ha)'),
+                    TextField(
+                      controller: _pCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: _inputDecoration(hint: '18'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _fieldLabel('K (kg/ha)'),
+                    TextField(
+                      controller: _kCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: _inputDecoration(hint: '210'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 16),
         _fieldLabel('FARMING GOALS'),
         Wrap(

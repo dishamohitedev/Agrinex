@@ -9,7 +9,7 @@ from typing import Deque, Dict, Optional
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 from app.core.config import settings
 from app.database.supabase import admin_supabase, auth_supabase
@@ -52,6 +52,16 @@ class OTPRequest(BaseModel):
 class OTPVerifyRequest(BaseModel):
     phone: str = Field(..., min_length=10, max_length=20)
     otp: str = Field(..., min_length=4, max_length=8)
+    name: Optional[str] = Field(default=None, max_length=100)
+
+
+class EmailOTPRequest(BaseModel):
+    email: EmailStr
+
+
+class EmailOTPVerifyRequest(BaseModel):
+    email: EmailStr
+    otp: str = Field(..., min_length=6, max_length=8)
     name: Optional[str] = Field(default=None, max_length=100)
 
 
@@ -328,6 +338,49 @@ async def otp_verify(data: OTPVerifyRequest):
         raise
     except Exception as exc:
         logger.warning("Supabase verify_otp failed: %s", exc)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired OTP.")
+
+
+@router.post("/email-otp/request")
+async def email_otp_request(data: EmailOTPRequest, request: Request):
+    email = data.email.strip().lower()
+    client_ip = request.client.host if request.client else "unknown"
+
+    _enforce_rate_limit(_PHONE_OTP_REQUESTS, email, MAX_OTP_REQUESTS_PER_PHONE, "email address")
+    _enforce_rate_limit(_IP_OTP_REQUESTS, client_ip, MAX_OTP_REQUESTS_PER_IP, "IP address")
+
+    try:
+        auth_supabase.auth.sign_in_with_otp({
+            "email": email,
+            "options": {"should_create_user": True},
+        })
+        return {"message": "OTP sent to your email address.", "provider": "supabase"}
+    except Exception as exc:
+        logger.warning("Failed to send Email OTP via Supabase: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Could not send email OTP. Please check the email address and try again.",
+        )
+
+
+@router.post("/email-otp/verify")
+async def email_otp_verify(data: EmailOTPVerifyRequest):
+    email = data.email.strip().lower()
+    otp = data.otp.strip()
+
+    try:
+        session = auth_supabase.auth.verify_otp({
+            "email": email,
+            "token": otp,
+            "type": "email",
+        })
+        if not session or not getattr(session, "session", None):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired OTP.")
+        return _format_auth_response(session, phone="", name=data.name)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.warning("Supabase email verify_otp failed: %s", exc)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired OTP.")
 
 

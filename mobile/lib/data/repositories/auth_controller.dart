@@ -76,6 +76,47 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> requestEmailOtp({required String email}) async {
+    await _api.post(
+      '/auth/email-otp/request',
+      body: {'email': email.trim()},
+      withAuth: false,
+    );
+  }
+
+  Future<void> verifyEmailOtp({
+    required String email,
+    required String otp,
+  }) async {
+    final resp = await _api.post(
+      '/auth/email-otp/verify',
+      body: {'email': email.trim(), 'otp': otp.trim()},
+      withAuth: false,
+    ) as Map<String, dynamic>;
+
+    final accessToken = (resp['access_token'] ?? '').toString();
+    final refreshToken = (resp['refresh_token'] ?? '').toString();
+
+    if (resp['user'] is Map<String, dynamic>) {
+      _user = UserSession.fromJson(resp['user'] as Map<String, dynamic>);
+    } else {
+      await _storage.saveSession(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+        userJson: '{}',
+      );
+      final me = await _api.get('/auth/me') as Map<String, dynamic>;
+      _user = UserSession.fromJson(me);
+    }
+
+    await _storage.saveSession(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+      userJson: jsonEncode(_user!.toJson()),
+    );
+    notifyListeners();
+  }
+
   Future<void> loginWithEmail({
     required String email,
     required String password,

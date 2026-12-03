@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../../core/config/app_config.dart';
 import 'secure_token_storage.dart';
@@ -123,6 +124,16 @@ class ApiClient {
     return _decodeOrThrow(response);
   }
 
+  MediaType _mediaTypeForPath(String filePath) {
+    final ext = filePath.split('.').last.toLowerCase();
+    return switch (ext) {
+      'png' => MediaType('image', 'png'),
+      'webp' => MediaType('image', 'webp'),
+      'pdf' => MediaType('application', 'pdf'),
+      _ => MediaType('image', 'jpeg'),
+    };
+  }
+
   Future<dynamic> uploadMultipart(
     String path, {
     required String fileField,
@@ -137,9 +148,21 @@ class ApiClient {
       request.headers[HttpHeaders.authorizationHeader] = 'Bearer $token';
     }
     request.fields.addAll(fields);
-    request.files.add(await http.MultipartFile.fromPath(fileField, filePath));
+    request.files.add(
+      await http.MultipartFile.fromPath(
+        fileField,
+        filePath,
+        contentType: _mediaTypeForPath(filePath),
+      ),
+    );
     for (final extra in extraFilePaths) {
-      request.files.add(await http.MultipartFile.fromPath(extraField, extra));
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          extraField,
+          extra,
+          contentType: _mediaTypeForPath(extra),
+        ),
+      );
     }
     try {
       final streamed = await request.send().timeout(const Duration(seconds: 25));
