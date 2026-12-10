@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../data/repositories/auth_controller.dart';
 import '../../../data/repositories/offline_sync_repository.dart';
 import '../../../data/services/api_client.dart';
@@ -392,7 +393,8 @@ class _CommunityScreenState extends State<CommunityScreen>
                         '${v['topic']} • ${v['duration']} • ${v['speaker']}\n${v['summary']}'),
                     isThreeLine: true,
                     onTap: () => launchUrl(
-                        Uri.parse((v['video_url'] ?? 'https://www.youtube.com')
+                        Uri.parse((v['video_url'] ??
+                                AppConfig.defaultTutorialVideoUrl)
                             .toString()),
                         mode: LaunchMode.externalApplication),
                   ),

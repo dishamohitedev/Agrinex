@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/config/app_config.dart';
+
 class DetectedLocation {
   const DetectedLocation({
     required this.latitude,
@@ -54,7 +56,7 @@ class LocationHelper {
 
     try {
       final uri = Uri.parse(
-        'https://nominatim.openstreetmap.org/reverse?lat=${pos.latitude}&lon=${pos.longitude}&format=json&addressdetails=1',
+        '${AppConfig.nominatimReverseBaseUrl}?lat=${pos.latitude}&lon=${pos.longitude}&format=json&addressdetails=1',
       );
       final resp = await http.get(uri, headers: {
         'User-Agent': 'Agrinex-Mobile/1.0'

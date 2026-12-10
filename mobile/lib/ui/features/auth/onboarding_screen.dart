@@ -9,6 +9,7 @@ import '../../../data/services/location_helper.dart';
 import '../../../data/services/report_picker_helper.dart';
 import '../../../data/services/soil_report_store.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/farm_form_fields.dart';
 import '../../core/widgets/soil_analysis_card.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -67,15 +68,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     'Reduce Chemical Sprays',
     'Organic Cultivation',
     'Pest & Disease Security',
-  ];
-
-  static const _soilOptions = [
-    'Black',
-    'Alluvial',
-    'Red',
-    'Loamy',
-    'Clayey',
-    'Sandy',
   ];
 
   static const _irrigationOptions = [
@@ -1053,105 +1045,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             if (_extractedSoil != null)
               SoilAnalysisSection(soilData: _extractedSoil!),
           ],
-        ] else ...[
-          _fieldLabel('SOIL TYPE'),
-          DropdownButtonFormField<String>(
-            initialValue: _soilType,
-            decoration: _inputDecoration(),
-            items: _soilOptions
-                .map((opt) => DropdownMenuItem(value: opt, child: Text(opt)))
-                .toList(),
-            onChanged: (val) {
-              if (val != null) setState(() => _soilType = val);
-            },
+        ] else
+          SoilManualFields(
+            soilType: _soilType,
+            onSoilTypeChanged: (val) => setState(() => _soilType = val),
+            previousCropController: _previousCropCtrl,
+            phController: _phCtrl,
+            nController: _nCtrl,
+            pController: _pCtrl,
+            kController: _kCtrl,
+            ocController: _ocCtrl,
+            soilFieldLabel: 'SOIL TYPE',
+            previousCropLabel: 'PREVIOUS CROP',
           ),
-          const SizedBox(height: 12),
-          _fieldLabel('PREVIOUS CROP'),
-          TextField(
-            controller: _previousCropCtrl,
-            decoration: _inputDecoration(hint: 'e.g. Soybean, Onion, Wheat'),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _fieldLabel('pH (OPTIONAL)'),
-                    TextField(
-                      controller: _phCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: _inputDecoration(hint: '6.8'),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _fieldLabel('ORGANIC CARBON %'),
-                    TextField(
-                      controller: _ocCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: _inputDecoration(hint: '0.6'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _fieldLabel('N (kg/ha)'),
-                    TextField(
-                      controller: _nCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: _inputDecoration(hint: '240'),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _fieldLabel('P (kg/ha)'),
-                    TextField(
-                      controller: _pCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: _inputDecoration(hint: '18'),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _fieldLabel('K (kg/ha)'),
-                    TextField(
-                      controller: _kCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: _inputDecoration(hint: '210'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
         const SizedBox(height: 16),
         _fieldLabel('FARMING GOALS'),
         Wrap(
