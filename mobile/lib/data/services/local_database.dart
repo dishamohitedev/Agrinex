@@ -158,6 +158,17 @@ class LocalDatabase {
     );
   }
 
+  Future<void> deleteCropScan(String id) async {
+    final db = await database;
+    await db.delete('offline_crop_scans', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> clearPendingSync() async {
+    final db = await database;
+    await db.delete('offline_crop_scans', where: 'synced = 0');
+    await db.delete('offline_finance', where: 'synced = 0');
+  }
+
   Future<int> getPendingSyncCount() async {
     final db = await database;
     final f = Sqflite.firstIntValue(

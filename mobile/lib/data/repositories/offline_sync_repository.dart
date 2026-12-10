@@ -28,6 +28,9 @@ class OfflineSyncRepository extends ChangeNotifier {
   bool _isSyncing = false;
   bool get isSyncing => _isSyncing;
 
+  String? _lastSyncError;
+  String? get lastSyncError => _lastSyncError;
+
   void startConnectivityListener() {
     Connectivity().onConnectivityChanged.listen((results) async {
       final online = results.any((r) => r != ConnectivityResult.none);
@@ -122,9 +125,16 @@ class OfflineSyncRepository extends ChangeNotifier {
     await refreshPendingCount();
   }
 
+  Future<void> clearPendingQueue() async {
+    await _db.clearPendingSync();
+    _lastSyncError = null;
+    await refreshPendingCount();
+  }
+
   Future<void> syncPending() async {
     if (_isSyncing) return;
     _isSyncing = true;
+    _lastSyncError = null;
     notifyListeners();
 
     try {
@@ -163,23 +173,40 @@ class OfflineSyncRepository extends ChangeNotifier {
 
       final pendingScans = await _db.getPendingCropScans();
       for (final scan in pendingScans) {
+        final scanId = scan['id'] as String;
         final paths = (jsonDecode(scan['image_paths_json'] as String) as List<dynamic>).cast<String>();
-        if (paths.isEmpty) continue;
-        final result = await _api.uploadMultipart(
-          '/disease/detect',
-          fileField: 'image',
-          filePath: paths.first,
-          extraFilePaths: paths.skip(1).toList(),
-          fields: {
-            if (scan['farm_id'] != null) 'farm_id': scan['farm_id'].toString(),
-            'crop_name': scan['crop_name'].toString(),
-          },
-        ) as Map<String, dynamic>;
-        await _db.markCropScanCompleted(scan['id'] as String, result);
+        if (paths.isEmpty) {
+          await _db.deleteCropScan(scanId);
+          continue;
+        }
+        try {
+          final result = await _api.uploadMultipart(
+            '/disease/detect',
+            fileField: 'image',
+            filePath: paths.first,
+            extraFilePaths: paths.skip(1).toList(),
+            fields: {
+              if (scan['farm_id'] != null) 'farm_id': scan['farm_id'].toString(),
+              'crop_name': scan['crop_name'].toString(),
+            },
+          ) as Map<String, dynamic>;
+          await _db.markCropScanCompleted(scanId, result);
+        } on ApiException catch (e) {
+          if (e.statusCode >= 400 && e.statusCode < 500) {
+            // Drop permanently rejected queued scans (e.g. invalid format) so queue doesn't jam.
+            await _db.deleteCropScan(scanId);
+          }
+          _lastSyncError = e.message;
+        }
       }
       _isOnline = true;
+    } on ApiException catch (e) {
+      if (e.statusCode == 0 || e.statusCode == 408) {
+        _isOnline = false;
+      }
+      _lastSyncError = e.message;
     } catch (_) {
-      // Remain queued until network/server returns.
+      _lastSyncError = 'Sync failed. Please try again.';
     } finally {
       _isSyncing = false;
       await refreshPendingCount();

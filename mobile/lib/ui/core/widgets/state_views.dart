@@ -22,29 +22,74 @@ class OfflineStatusBanner extends StatelessWidget {
       width: double.infinity,
       color: isPendingOnly ? AppTheme.bone : AppTheme.vermilion.withValues(alpha: 0.12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            isPendingOnly ? Icons.cloud_upload_outlined : Icons.cloud_off,
-            size: 18,
-            color: isPendingOnly ? AppTheme.amberGlow : AppTheme.vermilion,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              isPendingOnly ? l10n.waitingToSync(sync.pendingCount) : l10n.offlineBanner,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: isPendingOnly ? AppTheme.walnutBrown : AppTheme.vermilion,
+          Row(
+            children: [
+              Icon(
+                isPendingOnly ? Icons.cloud_upload_outlined : Icons.cloud_off,
+                size: 18,
+                color: isPendingOnly ? AppTheme.amberGlow : AppTheme.vermilion,
               ),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isPendingOnly ? l10n.waitingToSync(sync.pendingCount) : l10n.offlineBanner,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: isPendingOnly ? AppTheme.walnutBrown : AppTheme.vermilion,
+                  ),
+                ),
+              ),
+              if (sync.pendingCount > 0) ...[
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppTheme.tangerine,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(0, 32),
+                  ),
+                  onPressed: sync.isSyncing ? null : () => sync.syncPending(),
+                  child: sync.isSyncing
+                      ? const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 12,
+                              height: 12,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.tangerine),
+                            ),
+                            SizedBox(width: 6),
+                            Text('Syncing...', style: TextStyle(fontWeight: FontWeight.w800)),
+                          ],
+                        )
+                      : Text(l10n.syncNow, style: const TextStyle(fontWeight: FontWeight.w800)),
+                ),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppTheme.walnutBrown,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    minimumSize: const Size(0, 32),
+                  ),
+                  onPressed: sync.isSyncing ? null : () => sync.clearPendingQueue(),
+                  child: const Text('Clear', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ],
           ),
-          if (sync.pendingCount > 0)
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: AppTheme.tangerine),
-              onPressed: sync.isSyncing ? null : () => sync.syncPending(),
-              child: Text(l10n.syncNow, style: const TextStyle(fontWeight: FontWeight.w800)),
+          if (sync.lastSyncError != null && sync.lastSyncError!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 26, top: 2),
+              child: Text(
+                sync.lastSyncError!,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.vermilion,
+                ),
+              ),
             ),
         ],
       ),

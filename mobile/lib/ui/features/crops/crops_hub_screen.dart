@@ -93,15 +93,27 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
         fields: {'crop_name': _selectedCrop},
       ) as Map<String, dynamic>;
       if (mounted) setState(() => _scanResult = res);
+    } on ApiException catch (e) {
+      if (e.statusCode == 0 || e.statusCode == 408) {
+        await syncRepo.queueCropScan(
+          farmId: _cropPlan?['farm_id']?.toString(),
+          cropName: _selectedCrop,
+          imagePaths: List<String>.from(_pickedImages),
+        );
+        if (mounted) {
+          setState(() => _scanMessage = 'No internet connection. Photos queued and will upload automatically when online.');
+        }
+      } else if (mounted) {
+        setState(() => _scanMessage = e.message);
+      }
     } catch (_) {
-      // Offline fallback: queue photos locally and notify when connected
       await syncRepo.queueCropScan(
-            farmId: _cropPlan?['farm_id']?.toString(),
-            cropName: _selectedCrop,
-            imagePaths: List<String>.from(_pickedImages),
-          );
+        farmId: _cropPlan?['farm_id']?.toString(),
+        cropName: _selectedCrop,
+        imagePaths: List<String>.from(_pickedImages),
+      );
       if (mounted) {
-        setState(() => _scanMessage = 'Saved offline! Photos queued and will upload automatically when online.');
+        setState(() => _scanMessage = 'Connection unavailable. Photos queued and will upload automatically when online.');
       }
     } finally {
       if (mounted) setState(() => _scanning = false);
@@ -116,6 +128,9 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
         title: Text(l10n.tabCrops),
         bottom: TabBar(
           controller: _tabs,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          labelPadding: const EdgeInsets.symmetric(horizontal: 18),
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white70,
           indicatorColor: Colors.white,

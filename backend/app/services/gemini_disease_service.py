@@ -116,12 +116,14 @@ Rules:
 
     @staticmethod
     def extract_soil_report(file_bytes: bytes, mime_type: str) -> Dict[str, Any]:
-        """Extract pH, N, P, K, and Organic Carbon from a soil health card / report photo or PDF."""
+        """Verify whether the upload is a soil report and extract pH, N, P, K, and Organic Carbon."""
         api_key = (settings.GEMINI_API_KEY or "").strip()
         if not api_key:
             return {
                 "extracted": False,
-                "message": "Automatic OCR is unavailable (GEMINI_API_KEY not set). Please enter soil values manually.",
+                "is_soil_report": None,
+                "ai_available": False,
+                "message": "Automatic soil report reading is unavailable (GEMINI_API_KEY not set). Please enter soil values manually.",
                 "ph": None,
                 "n": None,
                 "p": None,
@@ -133,9 +135,14 @@ Rules:
 
         client = _get_client()
         prompt = """
-Extract soil test parameters from this Indian Soil Health Card / soil lab report image or PDF.
+Inspect this image or PDF carefully.
+First determine whether it is genuinely an agricultural Soil Health Card, soil lab report, or soil nutrient test document.
+Set "is_soil_report" to false if it is a selfie, person, animal, random object, crop leaf, landscape, screenshot of an app, or any non-soil-report document.
+
 Respond ONLY with valid JSON in this exact shape (use null for any field not clearly visible):
 {
+  "is_soil_report": true,
+  "reason": "",
   "extracted": true,
   "ph": null,
   "n": null,
@@ -147,22 +154,43 @@ Respond ONLY with valid JSON in this exact shape (use null for any field not cle
   "notes": ""
 }
 Rules:
+- is_soil_report: boolean
+- reason: short explanation if is_soil_report is false
 - ph: float (0-14)
 - n, p, k: numeric kg/ha values if present
 - oc: organic carbon % float
+- soil_type: one of Black, Alluvial, Red, Loamy, Clayey, Sandy if clearly stated, else null
 - tested_on: YYYY-MM-DD string if visible, else null
 - Never guess illegible numbers; return null so the farmer can confirm and edit.
 """
-        response = client.models.generate_content(
-            model=GeminiDiseaseService.MODEL_NAME,
-            contents=[
-                prompt,
-                types.Part.from_bytes(
-                    data=file_bytes,
-                    mime_type=mime_type or "image/jpeg",
-                ),
-            ],
-        )
-        parsed = json.loads(_clean_json_text(response.text or "{}"))
-        parsed.setdefault("extracted", True)
-        return parsed
+        try:
+            response = client.models.generate_content(
+                model=GeminiDiseaseService.MODEL_NAME,
+                contents=[
+                    prompt,
+                    types.Part.from_bytes(
+                        data=file_bytes,
+                        mime_type=mime_type or "image/jpeg",
+                    ),
+                ],
+            )
+            parsed = json.loads(_clean_json_text(response.text or "{}"))
+            parsed.setdefault("is_soil_report", True)
+            parsed.setdefault("extracted", True)
+            parsed["ai_available"] = True
+            return parsed
+        except Exception as exc:
+            logger.warning("Gemini soil report extraction failed: %s", exc)
+            return {
+                "extracted": False,
+                "is_soil_report": None,
+                "ai_available": False,
+                "message": "Could not read soil report automatically. Please enter soil values manually.",
+                "ph": None,
+                "n": None,
+                "p": None,
+                "k": None,
+                "oc": None,
+                "soil_type": None,
+                "tested_on": None,
+            }

@@ -1,4 +1,5 @@
 import logging
+import threading
 import uuid
 from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -14,13 +15,43 @@ logger = logging.getLogger(__name__)
 # In-memory fallback store used when Supabase tables are not yet provisioned in local dev/tests
 _LOCAL_FARMS: Dict[str, List[Dict[str, Any]]] = {}
 _LOCAL_SOILS: Dict[str, Dict[str, Any]] = {}
+_SEED_LOCKS: Dict[str, threading.Lock] = {}
+_SEED_LOCKS_GUARD = threading.Lock()
+
+
+def _user_seed_lock(user_id: str) -> threading.Lock:
+    with _SEED_LOCKS_GUARD:
+        return _SEED_LOCKS.setdefault(user_id, threading.Lock())
+
+
+def _dedupe_farms(farms: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    seen_ids: set[str] = set()
+    seen_primary_keys: set[tuple[str, str, str]] = set()
+    result: List[Dict[str, Any]] = []
+    for farm in farms:
+        fid = str(farm.get("id") or "")
+        if fid and fid in seen_ids:
+            continue
+        if farm.get("is_primary"):
+            pkey = (
+                str(farm.get("name") or "").strip().lower(),
+                str(farm.get("village") or "").strip().lower(),
+                str(farm.get("district") or "").strip().lower(),
+            )
+            if pkey in seen_primary_keys:
+                continue
+            seen_primary_keys.add(pkey)
+        if fid:
+            seen_ids.add(fid)
+        result.append(farm)
+    return result
 
 
 class FarmService:
     SOIL_BUCKET = "soil-reports"
 
     @staticmethod
-    def list_farms(user_id: str) -> List[Dict[str, Any]]:
+    def _query_user_farms(user_id: str) -> List[Dict[str, Any]]:
         try:
             res = (
                 admin_supabase.table("farms")
@@ -30,39 +61,47 @@ class FarmService:
                 .order("created_at")
                 .execute()
             )
-            farms = res.data or []
-            if farms:
-                return farms
+            return res.data or []
         except Exception as exc:
             logger.debug("Supabase farms query fallback: %s", exc)
-            if _LOCAL_FARMS.get(user_id):
-                return _LOCAL_FARMS[user_id]
+            return _LOCAL_FARMS.get(user_id, [])
 
-        # Seed a default primary farm from the user's profile if none exists yet
-        profile = ProfileRepository.get_by_id(user_id)
-        if profile and (profile.get("district") or profile.get("farm_size")):
-            default_farm = {
-                "user_id": user_id,
-                "name": f"{profile.get('village') or 'Main'} Farm",
-                "lat": profile.get("latitude"),
-                "lng": profile.get("longitude"),
-                "area_value": float(profile.get("farm_size") or 1.0),
-                "area_unit": profile.get("farm_unit") or "acre",
-                "water_source": profile.get("irrigation") or "Borewell",
-                "irrigation_method": profile.get("irrigation") or "Drip",
-                "pump_hp": 5.0,
-                "power_hours_start": "22:00",
-                "power_hours_end": "06:00",
-                "village": profile.get("village") or "",
-                "taluka": profile.get("taluka") or "",
-                "district": profile.get("district") or "",
-                "state": profile.get("state") or "",
-                "current_crop_id": profile.get("current_crop_id"),
-                "sowing_date": profile.get("sowing_date"),
-                "growth_stage": profile.get("growth_stage") or "Vegetative",
-                "is_primary": True,
-            }
-            return [FarmService.create_farm(user_id, default_farm)]
+    @staticmethod
+    def list_farms(user_id: str) -> List[Dict[str, Any]]:
+        farms = FarmService._query_user_farms(user_id)
+        if farms:
+            return _dedupe_farms(farms)
+
+        with _user_seed_lock(user_id):
+            farms = FarmService._query_user_farms(user_id)
+            if farms:
+                return _dedupe_farms(farms)
+
+            # Seed a default primary farm from the user's profile if none exists yet
+            profile = ProfileRepository.get_by_id(user_id)
+            if profile and (profile.get("district") or profile.get("farm_size")):
+                default_farm = {
+                    "user_id": user_id,
+                    "name": f"{profile.get('village') or 'Main'} Farm",
+                    "lat": profile.get("latitude"),
+                    "lng": profile.get("longitude"),
+                    "area_value": float(profile.get("farm_size") or 1.0),
+                    "area_unit": profile.get("farm_unit") or "acre",
+                    "water_source": profile.get("irrigation") or "Borewell",
+                    "irrigation_method": profile.get("irrigation") or "Drip",
+                    "pump_hp": 5.0,
+                    "power_hours_start": "22:00",
+                    "power_hours_end": "06:00",
+                    "village": profile.get("village") or "",
+                    "taluka": profile.get("taluka") or "",
+                    "district": profile.get("district") or "",
+                    "state": profile.get("state") or "",
+                    "current_crop_id": profile.get("current_crop_id"),
+                    "sowing_date": profile.get("sowing_date"),
+                    "growth_stage": profile.get("growth_stage") or "Vegetative",
+                    "is_primary": True,
+                }
+                return [FarmService.create_farm(user_id, default_farm)]
 
         return _LOCAL_FARMS.get(user_id, [])
 
@@ -232,6 +271,25 @@ class FarmService:
         return record
 
     @staticmethod
+    def validate_and_extract_soil_report(
+        file_bytes: bytes,
+        content_type: str,
+    ) -> Dict[str, Any]:
+        extracted = GeminiDiseaseService.extract_soil_report(file_bytes, content_type)
+        if extracted.get("is_soil_report") is False:
+            reason = (extracted.get("reason") or "").strip()
+            detail = (
+                f"Not a valid soil report: {reason}"
+                if reason
+                else "This image does not appear to be a Soil Health Card or soil test report. Please upload a valid soil report."
+            )
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=detail,
+            )
+        return extracted
+
+    @staticmethod
     def process_soil_report(
         user_id: str,
         farm_id: str,
@@ -240,6 +298,8 @@ class FarmService:
         filename: str,
     ) -> Dict[str, Any]:
         FarmService.get_farm(user_id, farm_id)
+        extracted = FarmService.validate_and_extract_soil_report(file_bytes, content_type)
+
         ext = (filename.rsplit(".", 1)[-1] if "." in filename else "jpg").lower()
         if ext not in {"jpg", "jpeg", "png", "pdf", "webp"}:
             ext = "jpg"
@@ -254,7 +314,6 @@ class FarmService:
         except Exception as exc:
             logger.warning("Soil report upload skipped/fallback: %s", exc)
 
-        extracted = GeminiDiseaseService.extract_soil_report(file_bytes, content_type)
         extracted["report_file_path"] = storage_path
         extracted["source"] = "report"
         extracted["confirmed_by_farmer"] = False

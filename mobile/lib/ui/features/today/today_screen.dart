@@ -19,6 +19,8 @@ class TodayScreen extends StatefulWidget {
 class _TodayScreenState extends State<TodayScreen> {
   final VoiceReadoutService _tts = VoiceReadoutService();
   Map<String, dynamic>? _data;
+  List<Map<String, dynamic>> _farms = [];
+  String? _selectedFarmId;
   bool _loading = true;
   String? _error;
 
@@ -29,12 +31,30 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   Future<void> _load() async {
+    final syncRepo = context.read<OfflineSyncRepository>();
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final res = await context.read<OfflineSyncRepository>().fetchWithCache('today_dashboard', '/today');
+      try {
+        final rawFarms = await syncRepo.fetchListWithCache('farms_list', '/farms');
+        _farms = rawFarms.cast<Map<String, dynamic>>();
+      } catch (_) {}
+
+      final selected = _selectedFarmId ?? (_farms.isNotEmpty ? _farms.first['id'].toString() : null);
+      if (_farms.isNotEmpty && !_farms.any((f) => f['id'].toString() == selected)) {
+        _selectedFarmId = _farms.first['id'].toString();
+      } else {
+        _selectedFarmId = selected;
+      }
+
+      final cacheKey = _selectedFarmId != null ? 'today_dashboard_$_selectedFarmId' : 'today_dashboard';
+      final res = await syncRepo.fetchWithCache(
+        cacheKey,
+        '/today',
+        query: _selectedFarmId != null ? {'farm_id': _selectedFarmId!} : null,
+      );
       if (mounted) setState(() => _data = res);
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
@@ -111,6 +131,10 @@ class _TodayScreenState extends State<TodayScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    if (_farms.isNotEmpty) ...[
+                      _buildFarmSelector(),
+                      const SizedBox(height: 12),
+                    ],
                     _buildWeatherAndIrrigationRow(l10n),
                     const SizedBox(height: 14),
                     _buildQuickActions(l10n),
@@ -133,6 +157,84 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildFarmSelector() {
+    final activeFarm = _farms.firstWhere(
+      (f) => f['id'].toString() == _selectedFarmId,
+      orElse: () => _farms.first,
+    );
+    final location = [
+      (activeFarm['village'] ?? '').toString(),
+      (activeFarm['district'] ?? '').toString(),
+    ].where((s) => s.isNotEmpty).join(', ');
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            const Icon(Icons.agriculture, color: AppTheme.emerald, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _farms.length > 1
+                  ? DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        isExpanded: true,
+                        value: activeFarm['id'].toString(),
+                        items: _farms.map((f) {
+                          final fid = f['id'].toString();
+                          final fname = (f['name'] ?? 'Farm').toString();
+                          final area = '${f['area_value'] ?? ''} ${f['area_unit'] ?? ''}'.trim();
+                          return DropdownMenuItem(
+                            value: fid,
+                            child: Text(
+                              area.isNotEmpty ? '$fname ($area)' : fname,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.bottleGreen,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null && val != _selectedFarmId) {
+                            setState(() => _selectedFarmId = val);
+                            _load();
+                          }
+                        },
+                      ),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${activeFarm['name'] ?? 'My Farm'} (${activeFarm['area_value'] ?? ''} ${activeFarm['area_unit'] ?? ''})',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.bottleGreen,
+                            fontSize: 14,
+                          ),
+                        ),
+                        if (location.isNotEmpty)
+                          Text(
+                            location,
+                            style: const TextStyle(fontSize: 12, color: AppTheme.walnutBrown),
+                          ),
+                      ],
+                    ),
+            ),
+            IconButton(
+              tooltip: 'Manage Farms',
+              icon: const Icon(Icons.tune, size: 18, color: AppTheme.walnutBrown),
+              onPressed: () => context.go('/farm'),
+            ),
+          ],
+        ),
       ),
     );
   }

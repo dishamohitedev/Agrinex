@@ -106,6 +106,29 @@ def upsert_soil_profile(farm_id: str, data: SoilProfileInput, current_user=Depen
     return FarmService.upsert_soil_profile(current_user.id, farm_id, data.model_dump())
 
 
+@router.post("/validate-soil-report")
+async def validate_soil_report_only(
+    file: UploadFile = File(...),
+    current_user=Depends(get_current_user),
+):
+    content_type = file.content_type or "image/jpeg"
+    if content_type not in ALLOWED_REPORT_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unsupported soil report file type. Upload JPEG, PNG, WebP, or PDF.",
+        )
+    file_bytes = await file.read()
+    if len(file_bytes) > MAX_SOIL_REPORT_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Soil report file exceeds 10 MB limit.",
+        )
+    return FarmService.validate_and_extract_soil_report(
+        file_bytes=file_bytes,
+        content_type=content_type,
+    )
+
+
 @router.post("/{farm_id}/soil-report")
 async def upload_and_extract_soil_report(
     farm_id: str,

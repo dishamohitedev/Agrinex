@@ -75,7 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         setState(() {
           _otpSent = true;
-          _info = 'A 6-digit OTP has been sent to $email.';
+          _info = 'An OTP code has been sent to $email.';
         });
       }
     } on ApiException catch (e) {
@@ -97,9 +97,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _verifyOtp() async {
     final otp = _otpCtrl.text.trim();
-    if (otp.length < 6) {
+    if (otp.length < 6 || otp.length > 8) {
       setState(() {
-        _error = 'Please enter the 6-digit OTP sent to your email.';
+        _error = 'Please enter the OTP code sent to your email.';
         _info = null;
       });
       return;
@@ -299,8 +299,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 6),
                       Text(
                         _isSignUp
-                            ? 'Enter your email address to receive a 6-digit OTP — no password needed.'
-                            : 'Sign in quickly with a 6-digit OTP sent to your email — no password to remember.',
+                            ? 'Enter your email address to receive an OTP code — no password needed.'
+                            : 'Sign in quickly with an OTP sent to your email — no password to remember.',
                         style: const TextStyle(
                           color: AppTheme.walnutBrown,
                           fontSize: 13,
@@ -336,7 +336,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       if (_otpSent) ...[
                         const SizedBox(height: 16),
                         const Text(
-                          '6-DIGIT EMAIL OTP',
+                          'EMAIL OTP CODE',
                           style: TextStyle(
                             color: AppTheme.walnutBrown,
                             fontSize: 11,
@@ -349,12 +349,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: _otpCtrl,
                           enabled: !_submitting,
                           keyboardType: TextInputType.number,
-                          maxLength: 6,
+                          maxLength: 8,
                           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) => _verifyOtp(),
                           decoration: _fieldDecoration(
-                            hintText: '123456',
+                            hintText: 'Enter code from email',
                             icon: Icons.mark_email_read_outlined,
                           ).copyWith(counterText: ''),
                         ),

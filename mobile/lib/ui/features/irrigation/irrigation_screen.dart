@@ -41,10 +41,10 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
     }
   }
 
-  Future<void> _logTwoTapIrrigation() async {
+  Future<void> _logTwoTapIrrigation({double? customMm}) async {
     setState(() => _logging = true);
     try {
-      final nextMm = ((_data?['next_irrigation']?['water_mm'] as num?)?.toDouble() ?? 18.0);
+      final nextMm = customMm ?? ((_data?['next_irrigation']?['water_mm'] as num?)?.toDouble() ?? 18.0);
       await context.read<ApiClient>().post('/irrigation/log', body: {
         'farm_id': _data?['farm_id'],
         'quantity_mm': nextMm > 0 ? nextMm : 18.0,
@@ -52,13 +52,18 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Irrigation logged! Seasonal water budget updated.')),
+          const SnackBar(
+            content: Text('Irrigation logged! Seasonal water budget updated.'),
+            backgroundColor: AppTheme.emerald,
+          ),
         );
       }
       await _load();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed: $e'), backgroundColor: AppTheme.vermilion),
+        );
       }
     } finally {
       if (mounted) setState(() => _logging = false);
@@ -149,18 +154,44 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
                   Text('7-Day Soil Water Balance', style: Theme.of(context).textTheme.titleMedium),
                   ...days.map((raw) {
                     final d = raw as Map<String, dynamic>;
+                    final shouldIrrigate = d['irrigate'] == true;
+                    final recMm = (d['recommended_mm'] as num?)?.toDouble() ?? 0.0;
                     return Card(
                       child: ListTile(
                         leading: Icon(
-                          d['irrigate'] == true ? Icons.water_drop : Icons.check_circle_outline,
-                          color: d['irrigate'] == true ? AppTheme.skyBlue : AppTheme.primaryGreen,
+                          shouldIrrigate ? Icons.water_drop : Icons.check_circle_outline,
+                          color: shouldIrrigate ? AppTheme.skyBlue : AppTheme.primaryGreen,
                         ),
                         title: Text('${d['date']} • Soil: ${d['soil_water_mm']} mm'),
                         subtitle: Text('ETc: ${d['etc_mm']} mm | Rain: ${d['effective_rain_mm']} mm'),
-                        trailing: Text(
-                          d['irrigate'] == true ? '${d['recommended_mm']} mm' : 'Skip',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
+                        trailing: shouldIrrigate
+                            ? OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppTheme.emerald,
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  minimumSize: const Size(0, 32),
+                                ),
+                                onPressed: _logging ? null : () => _logTwoTapIrrigation(customMm: recMm),
+                                child: Text(
+                                  'Log $recMm mm',
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                                ),
+                              )
+                            : Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.emerald.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: const Text(
+                                  'No water needed',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.emerald,
+                                  ),
+                                ),
+                              ),
                       ),
                     );
                   }),

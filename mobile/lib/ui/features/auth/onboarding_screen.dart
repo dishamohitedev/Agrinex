@@ -40,7 +40,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   String _irrigation = 'Drip';
   final List<String> _selectedGoals = ['Maximize Yield'];
   bool _hasSoilReport = true;
+  bool _validatingReport = false;
   String? _soilReportPath;
+  Map<String, dynamic>? _extractedSoil;
 
   // Manual soil fallback fields (shown only when _hasSoilReport == false)
   String _soilType = 'Black';
@@ -165,11 +167,47 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _pickSoilReport(ImageSource source) async {
     final picker = ImagePicker();
     final picked = await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1600);
-    if (picked != null && mounted) {
+    if (picked == null || !mounted) return;
+
+    final api = context.read<ApiClient>();
+    setState(() {
+      _validatingReport = true;
+      _error = null;
+    });
+    try {
+      final res = await api.uploadMultipart(
+        '/farms/validate-soil-report',
+        fileField: 'file',
+        filePath: picked.path,
+      );
+      if (!mounted) return;
       setState(() {
         _soilReportPath = picked.path;
-        _error = null;
+        _extractedSoil = res is Map<String, dynamic> ? res : null;
       });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.statusCode == 0 || e.statusCode == 408 || e.statusCode >= 500) {
+        setState(() {
+          _soilReportPath = picked.path;
+          _extractedSoil = null;
+        });
+      } else {
+        setState(() {
+          _soilReportPath = null;
+          _extractedSoil = null;
+          _error = e.message;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _soilReportPath = picked.path;
+          _extractedSoil = null;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _validatingReport = false);
     }
   }
 
@@ -324,12 +362,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           } catch (_) {}
         }
         final soilBody = <String, dynamic>{
-          'soil_type': (extracted['soil_type'] ?? 'Black').toString(),
-          'ph': extracted['ph'],
-          'n': extracted['n'],
-          'p': extracted['p'],
-          'k': extracted['k'],
-          'oc': extracted['oc'],
+          'soil_type': (extracted['soil_type'] ?? _extractedSoil?['soil_type'] ?? 'Black').toString(),
+          'ph': extracted['ph'] ?? _extractedSoil?['ph'],
+          'n': extracted['n'] ?? _extractedSoil?['n'],
+          'p': extracted['p'] ?? _extractedSoil?['p'],
+          'k': extracted['k'] ?? _extractedSoil?['k'],
+          'oc': extracted['oc'] ?? _extractedSoil?['oc'],
           'source': 'report',
           'report_file_path': extracted['report_file_path'] ?? savedPath,
           'confirmed_by_farmer': true,
@@ -918,7 +956,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => _pickSoilReport(ImageSource.camera),
+                  onPressed: _validatingReport ? null : () => _pickSoilReport(ImageSource.camera),
                   icon: const Icon(Icons.photo_camera, size: 18),
                   label: const Text('Camera'),
                 ),
@@ -926,13 +964,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => _pickSoilReport(ImageSource.gallery),
+                  onPressed: _validatingReport ? null : () => _pickSoilReport(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library, size: 18),
                   label: const Text('Gallery'),
                 ),
               ),
             ],
           ),
+          if (_validatingReport) ...[
+            const SizedBox(height: 10),
+            const Row(
+              children: [
+                SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                SizedBox(width: 8),
+                Text('Verifying soil report with AI...', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ],
           if (_soilReportPath != null && File(_soilReportPath!).existsSync()) ...[
             const SizedBox(height: 10),
             Container(
