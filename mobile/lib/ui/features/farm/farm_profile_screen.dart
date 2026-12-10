@@ -130,6 +130,47 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
     final ocCtrl = TextEditingController();
     bool savingFarm = false;
     String? modalError;
+    final apiClient = context.read<ApiClient>();
+
+    Future<void> pickReportImage(
+      BuildContext modalCtx,
+      StateSetter setModalState,
+      ImageSource source,
+    ) async {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        imageQuality: 80,
+        maxWidth: 1600,
+      );
+      if (picked == null || !modalCtx.mounted) return;
+      setModalState(() {
+        validatingReport = true;
+        modalError = null;
+      });
+      try {
+        final res = await apiClient.uploadMultipart(
+          '/farms/validate-soil-report',
+          fileField: 'file',
+          filePath: picked.path,
+        );
+        if (!modalCtx.mounted) return;
+        setModalState(() {
+          soilReportPath = picked.path;
+          extractedFromReport = res is Map<String, dynamic> ? res : null;
+        });
+      } on ApiException catch (e) {
+        if (!modalCtx.mounted) return;
+        if (e.statusCode == 0 || e.statusCode == 408 || e.statusCode >= 500) {
+          setModalState(() => soilReportPath = picked.path);
+        } else {
+          setModalState(() => modalError = e.message);
+        }
+      } finally {
+        if (modalCtx.mounted) {
+          setModalState(() => validatingReport = false);
+        }
+      }
+    }
 
     await showModalBottomSheet(
       context: context,
@@ -310,37 +351,7 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         child: OutlinedButton.icon(
                           onPressed: validatingReport
                               ? null
-                              : () async {
-                                  final picked = await ImagePicker().pickImage(
-                                    source: ImageSource.camera,
-                                    imageQuality: 80,
-                                    maxWidth: 1600,
-                                  );
-                                  if (picked == null) return;
-                                  setModalState(() {
-                                    validatingReport = true;
-                                    modalError = null;
-                                  });
-                                  try {
-                                    final res = await context.read<ApiClient>().uploadMultipart(
-                                      '/farms/validate-soil-report',
-                                      fileField: 'file',
-                                      filePath: picked.path,
-                                    );
-                                    setModalState(() {
-                                      soilReportPath = picked.path;
-                                      extractedFromReport = res is Map<String, dynamic> ? res : null;
-                                    });
-                                  } on ApiException catch (e) {
-                                    if (e.statusCode == 0 || e.statusCode == 408 || e.statusCode >= 500) {
-                                      setModalState(() => soilReportPath = picked.path);
-                                    } else {
-                                      setModalState(() => modalError = e.message);
-                                    }
-                                  } finally {
-                                    setModalState(() => validatingReport = false);
-                                  }
-                                },
+                              : () => pickReportImage(ctx, setModalState, ImageSource.camera),
                           icon: const Icon(Icons.photo_camera, size: 18),
                           label: const Text('Camera'),
                         ),
@@ -350,37 +361,7 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         child: OutlinedButton.icon(
                           onPressed: validatingReport
                               ? null
-                              : () async {
-                                  final picked = await ImagePicker().pickImage(
-                                    source: ImageSource.gallery,
-                                    imageQuality: 80,
-                                    maxWidth: 1600,
-                                  );
-                                  if (picked == null) return;
-                                  setModalState(() {
-                                    validatingReport = true;
-                                    modalError = null;
-                                  });
-                                  try {
-                                    final res = await context.read<ApiClient>().uploadMultipart(
-                                      '/farms/validate-soil-report',
-                                      fileField: 'file',
-                                      filePath: picked.path,
-                                    );
-                                    setModalState(() {
-                                      soilReportPath = picked.path;
-                                      extractedFromReport = res is Map<String, dynamic> ? res : null;
-                                    });
-                                  } on ApiException catch (e) {
-                                    if (e.statusCode == 0 || e.statusCode == 408 || e.statusCode >= 500) {
-                                      setModalState(() => soilReportPath = picked.path);
-                                    } else {
-                                      setModalState(() => modalError = e.message);
-                                    }
-                                  } finally {
-                                    setModalState(() => validatingReport = false);
-                                  }
-                                },
+                              : () => pickReportImage(ctx, setModalState, ImageSource.gallery),
                           icon: const Icon(Icons.photo_library, size: 18),
                           label: const Text('Gallery'),
                         ),
