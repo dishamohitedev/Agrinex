@@ -38,29 +38,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get syncNow => 'अभी सिंक करें';
 
   @override
-  String get loginTitle => 'किसान लॉगिन';
-
-  @override
-  String get loginSubtitle =>
-      'ओटीपी के लिए अपना 10 अंकों का मोबाइल नंबर दर्ज करें';
-
-  @override
-  String get phoneLabel => 'मोबाइल नंबर';
-
-  @override
-  String get sendOtp => 'ओटीपी भेजें';
-
-  @override
-  String get enterOtp => 'ओटीपी दर्ज करें';
-
-  @override
-  String get verifyOtp => 'सत्यापित करें';
-
-  @override
-  String get privacyConsent =>
-      'मैं कृषि सलाह के लिए लोकेशन और फसल फोटो के उपयोग की सहमति देता/देती हूँ।';
-
-  @override
   String get selectLanguage => 'भाषा चुनें';
 
   @override
@@ -108,13 +85,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addFarm => 'नया खेत जोड़ें';
 
   @override
-  String get useGps => 'जीपीएस लोकेशन लें';
-
-  @override
   String get uploadSoilReport => 'मिट्टी जांच रिपोर्ट अपलोड करें';
-
-  @override
-  String get confirmSoilValues => 'मिट्टी मान सहेजें';
 
   @override
   String get cropPlanningTitle => 'फसल योजना';

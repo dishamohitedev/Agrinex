@@ -38,28 +38,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncNow => 'Sync Now';
 
   @override
-  String get loginTitle => 'Farmer Login';
-
-  @override
-  String get loginSubtitle => 'Enter your 10-digit mobile number for OTP';
-
-  @override
-  String get phoneLabel => 'Mobile Number';
-
-  @override
-  String get sendOtp => 'Send OTP';
-
-  @override
-  String get enterOtp => 'Enter OTP';
-
-  @override
-  String get verifyOtp => 'Verify & Continue';
-
-  @override
-  String get privacyConsent =>
-      'I consent to location & crop photo usage for personalized farming advice.';
-
-  @override
   String get selectLanguage => 'Select Language';
 
   @override
@@ -108,13 +86,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addFarm => 'Add Farm Plot';
 
   @override
-  String get useGps => 'Use GPS Location';
-
-  @override
   String get uploadSoilReport => 'Upload Soil Report';
-
-  @override
-  String get confirmSoilValues => 'Confirm & Save Soil Values';
 
   @override
   String get cropPlanningTitle => 'Crop Planning';

@@ -14,13 +14,6 @@
     }
   },
   "syncNow": "Sync Now",
-  "loginTitle": "Farmer Login",
-  "loginSubtitle": "Enter your 10-digit mobile number for OTP",
-  "phoneLabel": "Mobile Number",
-  "sendOtp": "Send OTP",
-  "enterOtp": "Enter OTP",
-  "verifyOtp": "Verify & Continue",
-  "privacyConsent": "I consent to location & crop photo usage for personalized farming advice.",
   "selectLanguage": "Select Language",
   "todayGreeting": "Namaste, {name}",
   "@todayGreeting": {
@@ -41,9 +34,7 @@
   "monsoonBanner": "Monsoon transition mode active: irrigation recommendations reduced.",
   "farmProfileTitle": "My Farm Profile",
   "addFarm": "Add Farm Plot",
-  "useGps": "Use GPS Location",
   "uploadSoilReport": "Upload Soil Report",
-  "confirmSoilValues": "Confirm & Save Soil Values",
   "cropPlanningTitle": "Crop Planning",
   "smartSowingTitle": "Smart Sowing Assistant",
   "cropHealthTitle": "Crop Health Scanner",

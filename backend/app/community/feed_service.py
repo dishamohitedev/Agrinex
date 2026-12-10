@@ -108,15 +108,6 @@ class FeedService:
         comments_count = CommentRepository.count_for_post(post_id)
         is_liked       = LikeRepository.has_liked(post_id=post_id, user_id=viewer_id)
 
-        created_at_raw = raw.get("created_at", "")
-        if isinstance(created_at_raw, str):
-            try:
-                created_at = datetime.fromisoformat(created_at_raw)
-            except ValueError:
-                created_at = datetime.now(tz=timezone.utc)
-        else:
-            created_at = created_at_raw or datetime.now(tz=timezone.utc)
-
         # Build viewer profile for ranking the single post (for rank_score display)
         viewer_profile = ProfileRepository.get_by_id(viewer_id) or {}
         from app.community.feed_engine import FeedEngine as _FE

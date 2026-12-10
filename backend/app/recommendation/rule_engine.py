@@ -67,7 +67,6 @@ def is_soil_compatible(farmer_soil: str, compatible_soils: List[str]) -> bool:
     if "laterite" in farmer_soil:
         farmer_tokens.append("laterite")
     if "alluvial" in farmer_soil:
-        farmer_soil_mapped = "alluvial"
         farmer_tokens.append("alluvial")
     if "loam" in farmer_soil:
         farmer_tokens.append("loamy")

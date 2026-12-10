@@ -272,7 +272,7 @@ def test_final_score_scorer():
     )
     expected = (0.3 * 100) + (0.25 * 80) + (0.2 * 90) + (0.15 * 90) + (0.10 * 100)
     # 30 + 20 + 18 + 13.5 + 10 = 91.5 (No risk penalty as risk_score >= 70)
-    assert FinalScoreScorer.calculate(breakdown) == 91.5
+    assert FinalScoreScorer.calculate(breakdown) == expected
 
 
 # --- Ranking Engine Tests ---

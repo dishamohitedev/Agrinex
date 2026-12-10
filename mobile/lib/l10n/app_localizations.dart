@@ -154,48 +154,6 @@ abstract class AppLocalizations {
   /// **'Sync Now'**
   String get syncNow;
 
-  /// No description provided for @loginTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Farmer Login'**
-  String get loginTitle;
-
-  /// No description provided for @loginSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your 10-digit mobile number for OTP'**
-  String get loginSubtitle;
-
-  /// No description provided for @phoneLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Mobile Number'**
-  String get phoneLabel;
-
-  /// No description provided for @sendOtp.
-  ///
-  /// In en, this message translates to:
-  /// **'Send OTP'**
-  String get sendOtp;
-
-  /// No description provided for @enterOtp.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter OTP'**
-  String get enterOtp;
-
-  /// No description provided for @verifyOtp.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify & Continue'**
-  String get verifyOtp;
-
-  /// No description provided for @privacyConsent.
-  ///
-  /// In en, this message translates to:
-  /// **'I consent to location & crop photo usage for personalized farming advice.'**
-  String get privacyConsent;
-
   /// No description provided for @selectLanguage.
   ///
   /// In en, this message translates to:
@@ -286,23 +244,11 @@ abstract class AppLocalizations {
   /// **'Add Farm Plot'**
   String get addFarm;
 
-  /// No description provided for @useGps.
-  ///
-  /// In en, this message translates to:
-  /// **'Use GPS Location'**
-  String get useGps;
-
   /// No description provided for @uploadSoilReport.
   ///
   /// In en, this message translates to:
   /// **'Upload Soil Report'**
   String get uploadSoilReport;
-
-  /// No description provided for @confirmSoilValues.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm & Save Soil Values'**
-  String get confirmSoilValues;
 
   /// No description provided for @cropPlanningTitle.
   ///
