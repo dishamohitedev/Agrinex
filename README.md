@@ -778,4 +778,34 @@ AgriNex brings agricultural workflows together through web and mobile applicatio
 
 **Our vision is to make useful agricultural technology more accessible, practical, and farmer-centric.**
 
+---
+
+## 📁 Folder Structure & Coding Conventions (`mobile/` & `backend/`)
+
+```text
+mobile/lib/
+  core/config/app_config.dart     # Environment URLs (--dart-define) and shared domain constants
+  core/router/app_router.dart     # Declarative GoRouter routes & auth/onboarding redirect guards
+  data/repositories/              # State controllers (AuthController, OfflineSyncRepository)
+  data/services/                  # ApiClient, LocalDatabase, LocationHelper, VoiceReadoutService, helpers
+  l10n/                           # app_en.arb, app_hi.arb, app_mr.arb + generated AppLocalizations
+  ui/core/theme/                  # Unified AppTheme colors, typography, and component themes
+  ui/core/widgets/                # Shared widgets (AsyncStateView, OfflineStatusBanner, GeoRadarMap, SoilManualFields)
+  ui/features/<feature>/          # Screen + optional widgets/ subfolder (today, farm, crops, finance, assistant, disease_network, marketplace, harvest, storage, selling, community, irrigation, weather, more)
+
+backend/app/
+  core/config.py                  # Pydantic Settings loaded from backend/.env
+  routers/                        # Thin FastAPI routers (exported via __all__ in __init__.py)
+  services/                       # Business logic, swappable provider interfaces, and Gemini vision/chat services
+  community/, irrigation/, recommendation/  # Domain packages
+  migrations/                     # Numbered SQL migrations (001_... through 008_...)
+```
+
+**Conventions:**
+- Keep routers thin in `backend/app/routers/`; place business logic and fallback providers in `services/`.
+- Put configurable URLs, dropdown options, and environment flags in `AppConfig` (`--dart-define`) and `backend/.env` (never hardcode secrets; `.env` is ignored via `.gitignore`).
+- Wrap asynchronous mobile screens with `AsyncStateView` + `OfflineSyncRepository` (`fetchWithCache` / `fetchListWithCache`) so loading, offline, empty, and error states stay consistent.
+- Reuse `AppTheme`, `SoilManualFields`, `GeoRadarMap`, and `VoiceReadoutService` rather than duplicating form fields, map painters, or TTS instances.
+
+
 
