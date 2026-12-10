@@ -441,6 +441,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing recorded yet.'**
   String get noData;
+
+  /// No description provided for @aiAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agrinex AI Assistant'**
+  String get aiAssistantTitle;
+
+  /// No description provided for @askAssistantHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask anything or speak...'**
+  String get askAssistantHint;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Action Reminders'**
+  String get remindersTitle;
+
+  /// No description provided for @diseaseNetworkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disease Alert Network'**
+  String get diseaseNetworkTitle;
+
+  /// No description provided for @marketplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource Marketplace'**
+  String get marketplaceTitle;
+
+  /// No description provided for @harvestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvest Intelligence'**
+  String get harvestTitle;
+
+  /// No description provided for @storageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage Management'**
+  String get storageTitle;
+
+  /// No description provided for @smartSellingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Selling'**
+  String get smartSellingTitle;
+
+  /// No description provided for @communityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Community & Learning'**
+  String get communityTitle;
 }
 
 class _AppLocalizationsDelegate

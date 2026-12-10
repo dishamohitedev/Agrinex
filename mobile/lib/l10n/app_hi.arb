@@ -56,5 +56,14 @@
   "logout": "लॉग आउट",
   "retry": "पुनः प्रयास करें",
   "loading": "लोड हो रहा है...",
-  "noData": "अभी कोई रिकॉर्ड नहीं है।"
+  "noData": "अभी कोई रिकॉर्ड नहीं है।",
+  "aiAssistantTitle": "एग्रीनेक्स AI सहायक",
+  "askAssistantHint": "कुछ भी पूछें या बोलें...",
+  "remindersTitle": "कार्य रिमाइंडर",
+  "diseaseNetworkTitle": "रोग अलर्ट नेटवर्क",
+  "marketplaceTitle": "संसाधन बाज़ार",
+  "harvestTitle": "कटाई और उपज अनुमान",
+  "storageTitle": "भंडारण प्रबंधन",
+  "smartSellingTitle": "स्मार्ट बिक्री व मंडी",
+  "communityTitle": "समुदाय और सीख"
 }

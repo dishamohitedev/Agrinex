@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.routers import (
+    assistant,
     auth,
     community,
     crop,
@@ -11,12 +12,16 @@ from app.routers import (
     disease_alert,
     farms,
     finance,
+    harvest,
     irrigation,
+    marketplace,
     notification,
     onboarding,
     profile,
     schemes,
+    selling,
     sowing,
+    storage,
     today,
     weather_alerts,
 )
@@ -47,6 +52,11 @@ app.include_router(sowing.router, prefix="/api")
 app.include_router(irrigation.router, prefix="/api")
 app.include_router(notification.router, prefix="/api")
 app.include_router(weather_alerts.router, prefix="/api")
+app.include_router(assistant.router, prefix="/api")
+app.include_router(marketplace.router, prefix="/api")
+app.include_router(harvest.router, prefix="/api")
+app.include_router(storage.router, prefix="/api")
+app.include_router(selling.router, prefix="/api")
 app.include_router(disease.router, prefix="/api")
 app.include_router(disease_alert.router, prefix="/api")
 app.include_router(finance.router, prefix="/api")

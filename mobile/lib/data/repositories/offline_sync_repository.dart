@@ -32,6 +32,14 @@ class OfflineSyncRepository extends ChangeNotifier {
   String? get lastSyncError => _lastSyncError;
 
   void startConnectivityListener() {
+    Connectivity().checkConnectivity().then((results) {
+      final online = results.any((r) => r != ConnectivityResult.none);
+      if (online != _isOnline) {
+        _isOnline = online;
+        notifyListeners();
+      }
+    }).catchError((_) {});
+
     Connectivity().onConnectivityChanged.listen((results) async {
       final online = results.any((r) => r != ConnectivityResult.none);
       if (online != _isOnline) {
@@ -66,22 +74,40 @@ class OfflineSyncRepository extends ChangeNotifier {
     } catch (e) {
       final cached = await _db.getCache(cacheKey);
       if (cached is Map<String, dynamic>) {
-        _isOnline = false;
-        notifyListeners();
+        final isNetworkDown = e is ApiException && e.statusCode == 0;
+        if (isNetworkDown && _isOnline) {
+          _isOnline = false;
+          notifyListeners();
+        }
         return cached;
       }
       rethrow;
     }
   }
 
-  Future<List<dynamic>> fetchListWithCache(String cacheKey, String endpoint) async {
+  Future<List<dynamic>> fetchListWithCache(
+    String cacheKey,
+    String endpoint, {
+    Map<String, String>? query,
+  }) async {
     try {
-      final res = await _api.get(endpoint) as List<dynamic>;
+      final res = await _api.get(endpoint, query: query) as List<dynamic>;
       await _db.putCache(cacheKey, res);
+      if (!_isOnline) {
+        _isOnline = true;
+        notifyListeners();
+      }
       return res;
-    } catch (_) {
+    } catch (e) {
       final cached = await _db.getCache(cacheKey);
-      if (cached is List<dynamic>) return cached;
+      if (cached is List<dynamic>) {
+        final isNetworkDown = e is ApiException && e.statusCode == 0;
+        if (isNetworkDown && _isOnline) {
+          _isOnline = false;
+          notifyListeners();
+        }
+        return cached;
+      }
       rethrow;
     }
   }

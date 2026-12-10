@@ -3,14 +3,21 @@ import 'package:beej2bazaar_mobile/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/repositories/auth_controller.dart';
+import '../../ui/features/assistant/reminders_screen.dart';
 import '../../ui/features/auth/login_screen.dart';
 import '../../ui/features/auth/onboarding_screen.dart';
+import '../../ui/features/community/community_screen.dart';
 import '../../ui/features/crops/crops_hub_screen.dart';
+import '../../ui/features/disease_network/disease_network_screen.dart';
 import '../../ui/features/farm/farm_profile_screen.dart';
 import '../../ui/features/finance/finance_screen.dart';
+import '../../ui/features/harvest/harvest_screen.dart';
 import '../../ui/features/irrigation/irrigation_screen.dart';
+import '../../ui/features/marketplace/marketplace_screen.dart';
 import '../../ui/features/more/more_screen.dart';
+import '../../ui/features/selling/smart_selling_screen.dart';
 import '../../ui/features/splash/splash_screen.dart';
+import '../../ui/features/storage/storage_screen.dart';
 import '../../ui/features/today/today_screen.dart';
 import '../../ui/features/weather/weather_alerts_screen.dart';
 
@@ -87,6 +94,40 @@ GoRouter buildAppRouter(AuthController auth) {
       GoRoute(
         path: '/weather',
         builder: (context, state) => const WeatherAlertsScreen(),
+      ),
+      GoRoute(
+        path: '/reminders',
+        builder: (context, state) => const RemindersScreen(),
+      ),
+      GoRoute(
+        path: '/disease-network',
+        builder: (context, state) => const DiseaseNetworkScreen(),
+      ),
+      GoRoute(
+        path: '/marketplace',
+        builder: (context, state) => const MarketplaceScreen(),
+      ),
+      GoRoute(
+        path: '/harvest',
+        builder: (context, state) => const HarvestScreen(),
+      ),
+      GoRoute(
+        path: '/storage',
+        builder: (context, state) => StorageScreen(
+          initialYield: double.tryParse(state.uri.queryParameters['yield'] ?? ''),
+          initialCrop: state.uri.queryParameters['crop'],
+        ),
+      ),
+      GoRoute(
+        path: '/selling',
+        builder: (context, state) => SmartSellingScreen(
+          initialYield: double.tryParse(state.uri.queryParameters['yield'] ?? ''),
+          initialCrop: state.uri.queryParameters['crop'],
+        ),
+      ),
+      GoRoute(
+        path: '/community',
+        builder: (context, state) => const CommunityScreen(),
       ),
     ],
   );

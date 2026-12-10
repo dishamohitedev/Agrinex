@@ -66,5 +66,14 @@
   "logout": "Log Out",
   "retry": "Retry",
   "loading": "Loading...",
-  "noData": "Nothing recorded yet."
+  "noData": "Nothing recorded yet.",
+  "aiAssistantTitle": "Agrinex AI Assistant",
+  "askAssistantHint": "Ask anything or speak...",
+  "remindersTitle": "Action Reminders",
+  "diseaseNetworkTitle": "Disease Alert Network",
+  "marketplaceTitle": "Resource Marketplace",
+  "harvestTitle": "Harvest Intelligence",
+  "storageTitle": "Storage Management",
+  "smartSellingTitle": "Smart Selling",
+  "communityTitle": "Community & Learning"
 }

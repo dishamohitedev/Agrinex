@@ -184,4 +184,31 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get noData => 'अभी कोई रिकॉर्ड नहीं है।';
+
+  @override
+  String get aiAssistantTitle => 'एग्रीनेक्स AI सहायक';
+
+  @override
+  String get askAssistantHint => 'कुछ भी पूछें या बोलें...';
+
+  @override
+  String get remindersTitle => 'कार्य रिमाइंडर';
+
+  @override
+  String get diseaseNetworkTitle => 'रोग अलर्ट नेटवर्क';
+
+  @override
+  String get marketplaceTitle => 'संसाधन बाज़ार';
+
+  @override
+  String get harvestTitle => 'कटाई और उपज अनुमान';
+
+  @override
+  String get storageTitle => 'भंडारण प्रबंधन';
+
+  @override
+  String get smartSellingTitle => 'स्मार्ट बिक्री व मंडी';
+
+  @override
+  String get communityTitle => 'समुदाय और सीख';
 }

@@ -184,4 +184,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noData => 'Nothing recorded yet.';
+
+  @override
+  String get aiAssistantTitle => 'Agrinex AI Assistant';
+
+  @override
+  String get askAssistantHint => 'Ask anything or speak...';
+
+  @override
+  String get remindersTitle => 'Action Reminders';
+
+  @override
+  String get diseaseNetworkTitle => 'Disease Alert Network';
+
+  @override
+  String get marketplaceTitle => 'Resource Marketplace';
+
+  @override
+  String get harvestTitle => 'Harvest Intelligence';
+
+  @override
+  String get storageTitle => 'Storage Management';
+
+  @override
+  String get smartSellingTitle => 'Smart Selling';
+
+  @override
+  String get communityTitle => 'Community & Learning';
 }

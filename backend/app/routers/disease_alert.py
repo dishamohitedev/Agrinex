@@ -1,6 +1,7 @@
-from typing import List
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field
 
 from app.dependencies.auth import get_current_user
 from app.repositories.disease_alert_repository import DiseaseAlertRepository
@@ -8,11 +9,51 @@ from app.schemas.disease_alert import (
     DiseaseAlert,
     DiseaseAlertNotification,
 )
+from app.services.disease_alert_service import DiseaseAlertService
 
 router = APIRouter(
     prefix="/alerts",
     tags=["Disease Alerts"],
 )
+
+
+class OutbreakReportCreate(BaseModel):
+    crop_name: str = Field(..., min_length=2)
+    disease_name: str = Field(..., min_length=2)
+    severity: str = "Medium"
+    district: str = "Nashik"
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+    notes: str = ""
+
+
+@router.get("/nearby")
+def get_nearby_alerts(
+    lat: float = Query(default=19.997),
+    lng: float = Query(default=73.789),
+    radius_km: float = Query(default=50.0, ge=5.0, le=300.0),
+    current_user=Depends(get_current_user),
+):
+    return DiseaseAlertService.get_nearby_alerts(lat=lat, lng=lng, radius_km=radius_km)
+
+
+@router.post("/report", status_code=status.HTTP_201_CREATED)
+def report_outbreak(
+    data: OutbreakReportCreate,
+    current_user=Depends(get_current_user),
+):
+    reporter = (current_user.user_metadata or {}).get("name") or "Nearby Farmer"
+    return DiseaseAlertService.report_outbreak(
+        user_id=current_user.id,
+        crop_name=data.crop_name,
+        disease_name=data.disease_name,
+        severity=data.severity,
+        district=data.district,
+        lat=data.lat,
+        lng=data.lng,
+        notes=data.notes,
+        reporter_name=reporter,
+    )
 
 
 @router.get(

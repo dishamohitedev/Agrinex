@@ -56,5 +56,14 @@
   "logout": "बाहेर पडा",
   "retry": "पुन्हा प्रयत्न करा",
   "loading": "लोड होत आहे...",
-  "noData": "अद्याप कोणतीही नोंद नाही."
+  "noData": "अद्याप कोणतीही नोंद नाही.",
+  "aiAssistantTitle": "एग्रीनेक्स AI मदतनीस",
+  "askAssistantHint": "काहीही विचारा किंवा बोला...",
+  "remindersTitle": "कामांचे रिमाइंडर",
+  "diseaseNetworkTitle": "रोग सूचना नेटवर्क",
+  "marketplaceTitle": "साधन व मजूर बाजार",
+  "harvestTitle": "कापणी व उत्पन्न अंदाज",
+  "storageTitle": "साठवणूक व्यवस्थापन",
+  "smartSellingTitle": "स्मार्ट विक्री व मंडी",
+  "communityTitle": "शेतकरी समुदाय व शिक्षण"
 }

@@ -138,6 +138,8 @@ class _TodayScreenState extends State<TodayScreen> {
                     _buildWeatherAndIrrigationRow(l10n),
                     const SizedBox(height: 14),
                     _buildQuickActions(l10n),
+                    const SizedBox(height: 16),
+                    _buildSmartModulesSection(l10n),
                     const SizedBox(height: 18),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -431,6 +433,65 @@ class _TodayScreenState extends State<TodayScreen> {
         ),
       );
     }).toList();
+  }
+
+  Widget _buildSmartModulesSection(AppLocalizations l10n) {
+    final modules = [
+      (Icons.coronavirus_outlined, l10n.diseaseNetworkTitle, '/disease-network', AppTheme.vermilion),
+      (Icons.handyman_outlined, l10n.marketplaceTitle, '/marketplace', AppTheme.emerald),
+      (Icons.auto_graph, l10n.harvestTitle, '/harvest', AppTheme.bottleGreen),
+      (Icons.warehouse_outlined, l10n.storageTitle, '/storage', AppTheme.walnutBrown),
+      (Icons.storefront_outlined, l10n.smartSellingTitle, '/selling', AppTheme.amberGlow),
+      (Icons.forum_outlined, l10n.communityTitle, '/community', AppTheme.emerald),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Smart Farm Services', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 2.35,
+          children: modules.map((m) {
+            return InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => context.push(m.$3),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: AppTheme.pureWhite,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppTheme.walnutBrown.withValues(alpha: 0.14)),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 16,
+                      backgroundColor: m.$4.withValues(alpha: 0.14),
+                      child: Icon(m.$1, size: 18, color: m.$4),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        m.$2,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppTheme.bottleGreen),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
   }
 }
 

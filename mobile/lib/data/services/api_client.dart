@@ -124,6 +124,27 @@ class ApiClient {
     return _decodeOrThrow(response);
   }
 
+  Future<dynamic> postForm(
+    String path, {
+    Map<String, String> fields = const {},
+  }) async {
+    final request = http.MultipartRequest('POST', _uri(path));
+    final token = await _tokenStorage.getAccessToken();
+    if (token != null && token.isNotEmpty) {
+      request.headers[HttpHeaders.authorizationHeader] = 'Bearer $token';
+    }
+    request.fields.addAll(fields);
+    try {
+      final streamed = await request.send().timeout(const Duration(seconds: 45));
+      final response = await http.Response.fromStream(streamed);
+      return _decodeOrThrow(response);
+    } on TimeoutException {
+      throw ApiException(408, 'Request timed out. Check your connection.');
+    } on SocketException {
+      throw ApiException(0, 'Unable to reach server right now.');
+    }
+  }
+
   MediaType _mediaTypeForPath(String filePath) {
     final ext = filePath.split('.').last.toLowerCase();
     return switch (ext) {

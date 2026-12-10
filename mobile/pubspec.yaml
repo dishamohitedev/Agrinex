@@ -28,6 +28,8 @@ dependencies:
   uuid: ^4.5.1
   flutter_local_notifications: ^18.0.1
   file_picker: ^8.1.7
+  speech_to_text: ^7.5.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
