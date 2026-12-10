@@ -142,8 +142,8 @@ The Flutter mobile app (`mobile/`) provides an offline-first experience tailored
 
 - **Multilingual UI:** Supports English (`EN`), Hindi (`HI`), and Marathi (`MR`) via `flutter_localizations`.
 - **Offline Caching & Sync:** Uses local SQLite (`sqflite`) storage and connectivity checks to cache data and synchronize when back online.
-- **Voice Readout & Device Integration:** Includes text-to-speech (`flutter_tts`), camera/gallery access (`image_picker`), location services (`geolocator`), local notifications, and secure token storage (`flutter_secure_storage`).
-- **Mobile Modules:** Splash, login, onboarding, Today dashboard, Crops Hub, Smart Irrigation, Weather Alerts, Farm Profile, Finance, and More.
+- **Voice, Speech & Device Integration:** Includes text-to-speech (`flutter_tts`), voice input (`speech_to_text`), camera/gallery/PDF picking (`image_picker`, `file_picker`), location services (`geolocator`), local notifications (`flutter_local_notifications`), phone/link launching (`url_launcher`), and secure token storage (`flutter_secure_storage`).
+- **Mobile Modules:** Splash, passwordless Email OTP login, 3-step onboarding (with AI Soil Report verification & nutrient analysis), Today dashboard (with voice reader & Smart Farm Services), Farm Profile, Crops Hub, Smart Irrigation, Weather & Risk Alerts, Finance & Schemes, global AI Farm Assistant & Reminders, Disease Alert Network, Resource Marketplace, Harvest Intelligence, Storage Management, Smart Selling, Community & Learning, and More.
 
 ---
 
@@ -157,7 +157,7 @@ AgriNex spans a React web frontend, a Flutter mobile app, and a FastAPI backend.
 | Mobile App | Flutter + Dart (`>= 3.4.0`) | Offline-first Android/iOS mobile app (`mobile/`) |
 | Mobile State & Routing | `provider`, `go_router` | State management and declarative navigation |
 | Mobile Storage & Sync | `sqflite`, `flutter_secure_storage`, `connectivity_plus` | Local SQLite cache, secure tokens, and offline sync |
-| Mobile Localization & Voice | `flutter_localizations`, `intl`, `flutter_tts` | EN / HI / MR translations and voice readout |
+| Mobile Localization & Voice | `flutter_localizations`, `intl`, `flutter_tts`, `speech_to_text` | EN / HI / MR translations, voice readout & speech input |
 | Backend | Python | Application logic and API implementation |
 | API Framework | FastAPI | HTTP endpoints and request handling |
 | Database | PostgreSQL via Supabase | Persistent relational data |
@@ -402,7 +402,7 @@ Both buckets are intended to be private. Access should be granted only through t
 
 ### Database Migrations
 
-The current setup instructions require migrations `001` through `006` to be executed in numeric order.
+The current setup instructions require migrations `001` through `008` to be executed in numeric order (`007_marketplace.sql` and `008_harvest_storage_selling_assistant.sql` provision marketplace listings/reviews, harvest predictions, AI assistant history/reminders, and geo disease alerts).
 
 These migrations define the initial database setup and related security policies. Refer to the SQL files in `backend/migrations/` for the authoritative schema.
 
@@ -421,7 +421,9 @@ AgriNex/
 │   │   ├── 003_*.sql
 │   │   ├── 004_*.sql
 │   │   ├── 005_*.sql
-│   │   └── 006_*.sql
+│   │   ├── 006_*.sql
+│   │   ├── 007_*.sql
+│   │   └── 008_*.sql
 │   ├── tests/
 │   ├── .env.example
 │   └── requirements-dev.txt
@@ -464,7 +466,7 @@ AgriNex/
 
 - `backend/` — FastAPI application, SQL migrations, environment configuration, and backend tests.
 - `frontend/` — React and TypeScript web application.
-- `mobile/` — Flutter (Dart) offline-first mobile application with EN/HI/MR localization, local SQLite caching, voice readout, and feature screens (`splash`, `auth`, `today`, `crops`, `irrigation`, `weather`, `farm`, `finance`, `more`).
+- `mobile/` — Flutter (Dart) offline-first mobile application with EN/HI/MR localization, local SQLite caching, voice readout, global AI Assistant, and feature screens (`splash`, `auth`, `today`, `crops`, `irrigation`, `weather`, `farm`, `finance`, `assistant`, `disease_network`, `marketplace`, `harvest`, `storage`, `selling`, `community`, `more`).
 - `packages/api-client/` — OpenAPI schema export and TypeScript client-generation utilities.
 - `packages/shared/` — Shared constants used across applicable packages.
 - `docs/` — Architecture and technical documentation.
@@ -501,7 +503,7 @@ Replace the placeholder with the actual repository URL.
 
 1. Create a Supabase project.
 2. Open the SQL Editor in your Supabase dashboard.
-3. Execute the SQL migrations in `backend/migrations/` in numeric order, from `001` through `006`.
+3. Execute the SQL migrations in `backend/migrations/` in numeric order, from `001` through `008`.
 4. Confirm that the required tables, seed data, storage buckets, and Row Level Security policies have been created.
 
 Use a development database when testing changes.
@@ -571,7 +573,7 @@ flutter gen-l10n
 flutter run --dart-define-from-file=.env.dev
 ```
 
-Update `API_BASE_URL` in `mobile/.env.dev` if needed (`http://10.0.2.2:8000/api` is preconfigured for the Android emulator pointing to your local backend).
+Update `API_BASE_URL` in `mobile/.env.dev` if needed (`http://10.0.2.2:8000/api` works on Android emulators, `http://127.0.0.1:8000/api` works via `adb reverse tcp:8000 tcp:8000`, and for production APK builds pass `--dart-define=API_BASE_URL=https://agrinex-coral.vercel.app/api`).
 
 ### 7. Verify the Application
 
