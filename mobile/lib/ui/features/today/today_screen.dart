@@ -38,18 +38,23 @@ class _TodayScreenState extends State<TodayScreen> {
     });
     try {
       try {
-        final rawFarms = await syncRepo.fetchListWithCache('farms_list', '/farms');
+        final rawFarms =
+            await syncRepo.fetchListWithCache('farms_list', '/farms');
         _farms = rawFarms.cast<Map<String, dynamic>>();
       } catch (_) {}
 
-      final selected = _selectedFarmId ?? (_farms.isNotEmpty ? _farms.first['id'].toString() : null);
-      if (_farms.isNotEmpty && !_farms.any((f) => f['id'].toString() == selected)) {
+      final selected = _selectedFarmId ??
+          (_farms.isNotEmpty ? _farms.first['id'].toString() : null);
+      if (_farms.isNotEmpty &&
+          !_farms.any((f) => f['id'].toString() == selected)) {
         _selectedFarmId = _farms.first['id'].toString();
       } else {
         _selectedFarmId = selected;
       }
 
-      final cacheKey = _selectedFarmId != null ? 'today_dashboard_$_selectedFarmId' : 'today_dashboard';
+      final cacheKey = _selectedFarmId != null
+          ? 'today_dashboard_$_selectedFarmId'
+          : 'today_dashboard';
       final res = await syncRepo.fetchWithCache(
         cacheKey,
         '/today',
@@ -69,7 +74,8 @@ class _TodayScreenState extends State<TodayScreen> {
     final items = (_data?['urgent_items'] as List<dynamic>?) ?? [];
     final summary = StringBuffer();
     if (wx != null) {
-      summary.write('Today temperature ${wx['temp_min']} to ${wx['temp_max']} degrees, rainfall ${wx['precipitation']} millimeters. ');
+      summary.write(
+          'Today temperature ${wx['temp_min']} to ${wx['temp_max']} degrees, rainfall ${wx['precipitation']} millimeters. ');
     }
     if (irr != null) {
       summary.write('Water stress is ${irr['stress_level']}. ');
@@ -90,7 +96,8 @@ class _TodayScreenState extends State<TodayScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final auth = context.watch<AuthController>();
-    final name = (auth.user?.name.isNotEmpty ?? false) ? auth.user!.name : 'Farmer';
+    final name =
+        (auth.user?.name.isNotEmpty ?? false) ? auth.user!.name : 'Farmer';
 
     return Scaffold(
       appBar: AppBar(
@@ -101,7 +108,8 @@ class _TodayScreenState extends State<TodayScreen> {
             child: Container(
               color: AppTheme.pureWhite,
               padding: const EdgeInsets.all(3),
-              child: Image.asset('assets/images/app_logo.png', fit: BoxFit.contain),
+              child: Image.asset('assets/images/app_logo.png',
+                  fit: BoxFit.contain),
             ),
           ),
         ),
@@ -110,7 +118,8 @@ class _TodayScreenState extends State<TodayScreen> {
           IconButton(
             tooltip: l10n.voiceReadout,
             icon: const Icon(Icons.volume_up),
-            onPressed: _data == null ? null : () => _speakSummary(auth.localeCode),
+            onPressed:
+                _data == null ? null : () => _speakSummary(auth.localeCode),
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -144,11 +153,15 @@ class _TodayScreenState extends State<TodayScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(l10n.urgentActionsTitle, style: Theme.of(context).textTheme.titleLarge),
+                        Text(l10n.urgentActionsTitle,
+                            style: Theme.of(context).textTheme.titleLarge),
                         TextButton(
-                          style: TextButton.styleFrom(foregroundColor: AppTheme.tangerine),
+                          style: TextButton.styleFrom(
+                              foregroundColor: AppTheme.tangerine),
                           onPressed: () => context.push('/weather'),
-                          child: Text(l10n.seeAll, style: const TextStyle(fontWeight: FontWeight.w800)),
+                          child: Text(l10n.seeAll,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w800)),
                         ),
                       ],
                     ),
@@ -190,7 +203,9 @@ class _TodayScreenState extends State<TodayScreen> {
                         items: _farms.map((f) {
                           final fid = f['id'].toString();
                           final fname = (f['name'] ?? 'Farm').toString();
-                          final area = '${f['area_value'] ?? ''} ${f['area_unit'] ?? ''}'.trim();
+                          final area =
+                              '${f['area_value'] ?? ''} ${f['area_unit'] ?? ''}'
+                                  .trim();
                           return DropdownMenuItem(
                             value: fid,
                             child: Text(
@@ -225,14 +240,16 @@ class _TodayScreenState extends State<TodayScreen> {
                         if (location.isNotEmpty)
                           Text(
                             location,
-                            style: const TextStyle(fontSize: 12, color: AppTheme.walnutBrown),
+                            style: const TextStyle(
+                                fontSize: 12, color: AppTheme.walnutBrown),
                           ),
                       ],
                     ),
             ),
             IconButton(
               tooltip: 'Manage Farms',
-              icon: const Icon(Icons.tune, size: 18, color: AppTheme.walnutBrown),
+              icon:
+                  const Icon(Icons.tune, size: 18, color: AppTheme.walnutBrown),
               onPressed: () => context.go('/farm'),
             ),
           ],
@@ -256,7 +273,10 @@ class _TodayScreenState extends State<TodayScreen> {
               leading: const Icon(Icons.thunderstorm, color: AppTheme.emerald),
               title: Text(
                 l10n.monsoonBanner,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.bottleGreen),
+                style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    color: AppTheme.bottleGreen),
               ),
             ),
           ),
@@ -278,24 +298,33 @@ class _TodayScreenState extends State<TodayScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.wb_sunny_outlined, color: AppTheme.tangerine, size: 20),
+                        const Icon(Icons.wb_sunny_outlined,
+                            color: AppTheme.tangerine, size: 20),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             l10n.weatherSummary,
-                            style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.bone),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.bone),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      wx != null ? '${wx['temp_min']}° - ${wx['temp_max']}°C' : '--',
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppTheme.pureWhite),
+                      wx != null
+                          ? '${wx['temp_min']}° - ${wx['temp_max']}°C'
+                          : '--',
+                      style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          color: AppTheme.pureWhite),
                     ),
                     Text(
                       wx != null ? 'Rain: ${wx['precipitation']} mm' : '',
-                      style: const TextStyle(color: AppTheme.bone, fontSize: 13),
+                      style:
+                          const TextStyle(color: AppTheme.bone, fontSize: 13),
                     ),
                   ],
                 ),
@@ -316,24 +345,35 @@ class _TodayScreenState extends State<TodayScreen> {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.water_drop, color: AppTheme.emerald, size: 20),
+                            const Icon(Icons.water_drop,
+                                color: AppTheme.emerald, size: 20),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 l10n.waterStress,
-                                style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.walnutBrown),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.walnutBrown),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          irr != null ? '${irr['stress_level']} (${irr['water_stress_score']}%)' : '--',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppTheme.bottleGreen),
+                          irr != null
+                              ? '${irr['stress_level']} (${irr['water_stress_score']}%)'
+                              : '--',
+                          style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: AppTheme.bottleGreen),
                         ),
                         Text(
-                          nextIrr?['date'] != null ? '${l10n.nextIrrigation}: ${nextIrr!['date']}' : 'No rush today',
-                          style: const TextStyle(fontSize: 12, color: AppTheme.walnutBrown),
+                          nextIrr?['date'] != null
+                              ? '${l10n.nextIrrigation}: ${nextIrr!['date']}'
+                              : 'No rush today',
+                          style: const TextStyle(
+                              fontSize: 12, color: AppTheme.walnutBrown),
                         ),
                       ],
                     ),
@@ -351,7 +391,8 @@ class _TodayScreenState extends State<TodayScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.quickActionsTitle, style: Theme.of(context).textTheme.titleMedium),
+        Text(l10n.quickActionsTitle,
+            style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -402,7 +443,9 @@ class _TodayScreenState extends State<TodayScreen> {
               children: [
                 Icon(Icons.check_circle, color: AppTheme.sageGreen),
                 SizedBox(width: 10),
-                Expanded(child: Text('All clear today! Keep monitoring your field and logging expenses.')),
+                Expanded(
+                    child: Text(
+                        'All clear today! Keep monitoring your field and logging expenses.')),
               ],
             ),
           ),
@@ -419,7 +462,8 @@ class _TodayScreenState extends State<TodayScreen> {
             backgroundColor: color.withValues(alpha: 0.14),
             child: Icon(Icons.priority_high, color: color),
           ),
-          title: Text((item['title'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w800)),
+          title: Text((item['title'] ?? '').toString(),
+              style: const TextStyle(fontWeight: FontWeight.w800)),
           subtitle: Text((item['subtitle'] ?? '').toString()),
           trailing: Icon(Icons.chevron_right, color: color),
           onTap: () {
@@ -437,18 +481,44 @@ class _TodayScreenState extends State<TodayScreen> {
 
   Widget _buildSmartModulesSection(AppLocalizations l10n) {
     final modules = [
-      (Icons.coronavirus_outlined, l10n.diseaseNetworkTitle, '/disease-network', AppTheme.vermilion),
-      (Icons.handyman_outlined, l10n.marketplaceTitle, '/marketplace', AppTheme.emerald),
+      (
+        Icons.coronavirus_outlined,
+        l10n.diseaseNetworkTitle,
+        '/disease-network',
+        AppTheme.vermilion
+      ),
+      (
+        Icons.handyman_outlined,
+        l10n.marketplaceTitle,
+        '/marketplace',
+        AppTheme.emerald
+      ),
       (Icons.auto_graph, l10n.harvestTitle, '/harvest', AppTheme.bottleGreen),
-      (Icons.warehouse_outlined, l10n.storageTitle, '/storage', AppTheme.walnutBrown),
-      (Icons.storefront_outlined, l10n.smartSellingTitle, '/selling', AppTheme.amberGlow),
-      (Icons.forum_outlined, l10n.communityTitle, '/community', AppTheme.emerald),
+      (
+        Icons.warehouse_outlined,
+        l10n.storageTitle,
+        '/storage',
+        AppTheme.walnutBrown
+      ),
+      (
+        Icons.storefront_outlined,
+        l10n.smartSellingTitle,
+        '/selling',
+        AppTheme.amberGlow
+      ),
+      (
+        Icons.forum_outlined,
+        l10n.communityTitle,
+        '/community',
+        AppTheme.emerald
+      ),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Smart Farm Services', style: Theme.of(context).textTheme.titleLarge),
+        Text('Smart Farm Services',
+            style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         GridView.count(
           crossAxisCount: 2,
@@ -462,11 +532,13 @@ class _TodayScreenState extends State<TodayScreen> {
               borderRadius: BorderRadius.circular(14),
               onTap: () => context.push(m.$3),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
                   color: AppTheme.pureWhite,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppTheme.walnutBrown.withValues(alpha: 0.14)),
+                  border: Border.all(
+                      color: AppTheme.walnutBrown.withValues(alpha: 0.14)),
                 ),
                 child: Row(
                   children: [
@@ -481,7 +553,10 @@ class _TodayScreenState extends State<TodayScreen> {
                         m.$2,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppTheme.bottleGreen),
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.bottleGreen),
                       ),
                     ),
                   ],
@@ -530,7 +605,8 @@ class _QuickActionButton extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: fgColor),
+              style: TextStyle(
+                  fontSize: 12.5, fontWeight: FontWeight.w800, color: fgColor),
             ),
           ],
         ),

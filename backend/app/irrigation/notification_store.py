@@ -51,7 +51,7 @@ class NotificationStore:
 
         # JSON fallback
         store = cls._read_store()
-        
+
         notif = {
             "id": str(uuid.uuid4()),
             "user_id": user_id,
@@ -62,7 +62,7 @@ class NotificationStore:
             "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "date": date_str
         }
-        
+
         store.append(notif)
         cls._write_store(store)
         return notif
@@ -100,7 +100,7 @@ class NotificationStore:
                 n["status"] = "read"
                 updated_notif = n
                 break
-        
+
         if updated_notif:
             cls._write_store(store)
         return updated_notif

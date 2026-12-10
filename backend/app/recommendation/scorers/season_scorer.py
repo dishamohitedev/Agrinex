@@ -9,7 +9,7 @@ class SeasonScorer:
         """
         crop_season = crop.season.strip().lower()
         month = context.season.current_month
-        
+
         if crop_season in ["annual", "perennial"]:
             return 95.0  # Annuals can be planted anytime, highly versatile
 

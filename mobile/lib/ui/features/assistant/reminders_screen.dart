@@ -39,7 +39,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
         setState(() => _reminders = list.cast<Map<String, dynamic>>());
       }
     } catch (e) {
-      final cached = await LocalDatabase.instance.getCache('assistant_reminders');
+      final cached =
+          await LocalDatabase.instance.getCache('assistant_reminders');
       if (cached is List && mounted) {
         setState(() => _reminders = cached.cast<Map<String, dynamic>>());
       } else if (mounted) {
@@ -63,7 +64,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
             children: [
               TextField(
                 controller: titleCtrl,
-                decoration: const InputDecoration(labelText: 'Task (e.g. Irrigate tomorrow 6 AM)'),
+                decoration: const InputDecoration(
+                    labelText: 'Task (e.g. Irrigate tomorrow 6 AM)'),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<int>(
@@ -80,19 +82,26 @@ class _RemindersScreenState extends State<RemindersScreen> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel')),
             ElevatedButton(
               onPressed: () async {
                 final title = titleCtrl.text.trim();
                 if (title.isEmpty) return;
-                final due = DateTime.now().add(Duration(hours: hoursAhead)).toUtc().toIso8601String();
+                final due = DateTime.now()
+                    .add(Duration(hours: hoursAhead))
+                    .toUtc()
+                    .toIso8601String();
                 final api = context.read<ApiClient>();
                 Navigator.pop(ctx);
                 try {
-                  final created = await api.post('/assistant/reminders', body: {'title': title, 'due_at': due});
+                  final created = await api.post('/assistant/reminders',
+                      body: {'title': title, 'due_at': due});
                   if (created is Map<String, dynamic> && mounted) {
                     setState(() => _reminders.insert(0, created));
-                    await LocalDatabase.instance.putCache('assistant_reminders', _reminders);
+                    await LocalDatabase.instance
+                        .putCache('assistant_reminders', _reminders);
                   }
                 } catch (_) {
                   final local = {
@@ -102,7 +111,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     'is_completed': false,
                   };
                   if (mounted) setState(() => _reminders.insert(0, local));
-                  await LocalDatabase.instance.putCache('assistant_reminders', _reminders);
+                  await LocalDatabase.instance
+                      .putCache('assistant_reminders', _reminders);
                 }
               },
               child: const Text('Save'),
@@ -146,7 +156,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
         isLoading: _loading,
         error: _error,
         isEmpty: _reminders.isEmpty,
-        emptyMessage: 'No reminders yet. Ask the AI Assistant or tap + to add one.',
+        emptyMessage:
+            'No reminders yet. Ask the AI Assistant or tap + to add one.',
         onRetry: _load,
         child: RefreshIndicator(
           onRefresh: _load,
@@ -171,17 +182,23 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       decoration: done ? TextDecoration.lineThrough : null,
                     ),
                   ),
-                  subtitle: Text((r['due_at'] ?? '').toString().replaceFirst('T', ' ').substring(0, (r['due_at'] ?? '').toString().length.clamp(0, 16))),
+                  subtitle: Text((r['due_at'] ?? '')
+                      .toString()
+                      .replaceFirst('T', ' ')
+                      .substring(0,
+                          (r['due_at'] ?? '').toString().length.clamp(0, 16))),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (route != null && route.isNotEmpty)
                         IconButton(
-                          icon: const Icon(Icons.open_in_new, color: AppTheme.emerald),
+                          icon: const Icon(Icons.open_in_new,
+                              color: AppTheme.emerald),
                           onPressed: () => context.push(route),
                         ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline, color: AppTheme.vermilion),
+                        icon: const Icon(Icons.delete_outline,
+                            color: AppTheme.vermilion),
                         onPressed: () => _delete(r),
                       ),
                     ],

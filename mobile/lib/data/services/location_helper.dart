@@ -34,8 +34,10 @@ class LocationHelper {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
     }
-    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-      throw Exception('Location permission denied. You can enter your address manually.');
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      throw Exception(
+          'Location permission denied. You can enter your address manually.');
     }
 
     final pos = await Geolocator.getCurrentPosition(
@@ -54,16 +56,29 @@ class LocationHelper {
       final uri = Uri.parse(
         'https://nominatim.openstreetmap.org/reverse?lat=${pos.latitude}&lon=${pos.longitude}&format=json&addressdetails=1',
       );
-      final resp = await http
-          .get(uri, headers: {'User-Agent': 'Agrinex-Mobile/1.0'})
-          .timeout(const Duration(seconds: 6));
+      final resp = await http.get(uri, headers: {
+        'User-Agent': 'Agrinex-Mobile/1.0'
+      }).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body) as Map<String, dynamic>;
         final addr = (data['address'] as Map<String, dynamic>?) ?? const {};
         state = (addr['state'] ?? '').toString();
-        district = (addr['state_district'] ?? addr['county'] ?? addr['city'] ?? '').toString();
-        taluka = (addr['suburb'] ?? addr['town'] ?? addr['municipality'] ?? addr['county'] ?? '').toString();
-        village = (addr['village'] ?? addr['hamlet'] ?? addr['town'] ?? addr['city_district'] ?? addr['road'] ?? '').toString();
+        district =
+            (addr['state_district'] ?? addr['county'] ?? addr['city'] ?? '')
+                .toString();
+        taluka = (addr['suburb'] ??
+                addr['town'] ??
+                addr['municipality'] ??
+                addr['county'] ??
+                '')
+            .toString();
+        village = (addr['village'] ??
+                addr['hamlet'] ??
+                addr['town'] ??
+                addr['city_district'] ??
+                addr['road'] ??
+                '')
+            .toString();
       }
     } catch (_) {
       // Keep raw GPS coordinates even if reverse geocoding is offline.

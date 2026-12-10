@@ -26,7 +26,9 @@ class _MoreScreenState extends State<MoreScreen> {
 
   Future<void> _loadSchemes() async {
     try {
-      final res = await context.read<OfflineSyncRepository>().fetchWithCache('schemes_list', '/schemes');
+      final res = await context
+          .read<OfflineSyncRepository>()
+          .fetchWithCache('schemes_list', '/schemes');
       if (mounted) {
         setState(() {
           _schemes = (res['schemes'] as List<dynamic>?) ?? [];
@@ -42,9 +44,12 @@ class _MoreScreenState extends State<MoreScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Account & Data?'),
-        content: const Text('This permanently deletes your farm profile, expense records, and account. This cannot be undone.'),
+        content: const Text(
+            'This permanently deletes your farm profile, expense records, and account. This cannot be undone.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.alertRed),
             onPressed: () => Navigator.pop(ctx, true),
@@ -72,56 +77,64 @@ class _MoreScreenState extends State<MoreScreen> {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.water_drop, color: AppTheme.skyBlue),
+                  leading:
+                      const Icon(Icons.water_drop, color: AppTheme.skyBlue),
                   title: Text(l10n.irrigationTitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/irrigation'),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.thunderstorm, color: AppTheme.warmAmber),
+                  leading:
+                      const Icon(Icons.thunderstorm, color: AppTheme.warmAmber),
                   title: Text(l10n.weatherAlertsTitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/weather'),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.coronavirus_outlined, color: AppTheme.vermilion),
+                  leading: const Icon(Icons.coronavirus_outlined,
+                      color: AppTheme.vermilion),
                   title: Text(l10n.diseaseNetworkTitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/disease-network'),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.handyman_outlined, color: AppTheme.emerald),
+                  leading: const Icon(Icons.handyman_outlined,
+                      color: AppTheme.emerald),
                   title: Text(l10n.marketplaceTitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/marketplace'),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.auto_graph, color: AppTheme.bottleGreen),
+                  leading:
+                      const Icon(Icons.auto_graph, color: AppTheme.bottleGreen),
                   title: Text(l10n.harvestTitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/harvest'),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.warehouse_outlined, color: AppTheme.walnutBrown),
+                  leading: const Icon(Icons.warehouse_outlined,
+                      color: AppTheme.walnutBrown),
                   title: Text(l10n.storageTitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/storage'),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.storefront_outlined, color: AppTheme.amberGlow),
+                  leading: const Icon(Icons.storefront_outlined,
+                      color: AppTheme.amberGlow),
                   title: Text(l10n.smartSellingTitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/selling'),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.forum_outlined, color: AppTheme.emerald),
+                  leading:
+                      const Icon(Icons.forum_outlined, color: AppTheme.emerald),
                   title: Text(l10n.communityTitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/community'),
@@ -135,7 +148,8 @@ class _MoreScreenState extends State<MoreScreen> {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.language, color: AppTheme.primaryGreen),
+                  leading:
+                      const Icon(Icons.language, color: AppTheme.primaryGreen),
                   title: Text(l10n.selectLanguage),
                   trailing: DropdownButton<String>(
                     value: auth.localeCode,
@@ -154,19 +168,24 @@ class _MoreScreenState extends State<MoreScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          Text(l10n.schemesTitle, style: Theme.of(context).textTheme.titleLarge),
+          Text(l10n.schemesTitle,
+              style: Theme.of(context).textTheme.titleLarge),
           if (_loanNote != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text(_loanNote!, style: const TextStyle(fontSize: 13, color: AppTheme.textMuted)),
+              child: Text(_loanNote!,
+                  style:
+                      const TextStyle(fontSize: 13, color: AppTheme.textMuted)),
             ),
           ..._schemes.map((raw) {
             final s = raw as Map<String, dynamic>;
             final docs = (s['documents_required'] as List<dynamic>?) ?? [];
             return Card(
               child: ListTile(
-                title: Text((s['name'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text('${s['benefit_summary']}\nDocs: ${docs.join(', ')}'),
+                title: Text((s['name'] ?? '').toString(),
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle:
+                    Text('${s['benefit_summary']}\nDocs: ${docs.join(', ')}'),
               ),
             );
           }),
@@ -177,7 +196,8 @@ class _MoreScreenState extends State<MoreScreen> {
                 ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined),
                   title: Text(l10n.privacyPolicy),
-                  subtitle: const Text('Agrinex stores farm location, soil reports, and crop photos privately for agronomy advice only.'),
+                  subtitle: const Text(
+                      'Agrinex stores farm location, soil reports, and crop photos privately for agronomy advice only.'),
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -187,8 +207,10 @@ class _MoreScreenState extends State<MoreScreen> {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.delete_forever, color: AppTheme.alertRed),
-                  title: Text(l10n.deleteAccount, style: const TextStyle(color: AppTheme.alertRed)),
+                  leading: const Icon(Icons.delete_forever,
+                      color: AppTheme.alertRed),
+                  title: Text(l10n.deleteAccount,
+                      style: const TextStyle(color: AppTheme.alertRed)),
                   onTap: () => _confirmDeleteAccount(context),
                 ),
               ],

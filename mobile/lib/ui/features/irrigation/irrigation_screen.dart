@@ -32,7 +32,9 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
       _error = null;
     });
     try {
-      final res = await context.read<OfflineSyncRepository>().fetchWithCache('irrigation_intel', '/irrigation/intelligence');
+      final res = await context
+          .read<OfflineSyncRepository>()
+          .fetchWithCache('irrigation_intel', '/irrigation/intelligence');
       if (mounted) setState(() => _data = res);
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
@@ -44,7 +46,9 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
   Future<void> _logTwoTapIrrigation({double? customMm}) async {
     setState(() => _logging = true);
     try {
-      final nextMm = customMm ?? ((_data?['next_irrigation']?['water_mm'] as num?)?.toDouble() ?? 18.0);
+      final nextMm = customMm ??
+          ((_data?['next_irrigation']?['water_mm'] as num?)?.toDouble() ??
+              18.0);
       await context.read<ApiClient>().post('/irrigation/log', body: {
         'farm_id': _data?['farm_id'],
         'quantity_mm': nextMm > 0 ? nextMm : 18.0,
@@ -62,7 +66,8 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed: $e'), backgroundColor: AppTheme.vermilion),
+          SnackBar(
+              content: Text('Failed: $e'), backgroundColor: AppTheme.vermilion),
         );
       }
     } finally {
@@ -94,16 +99,22 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
                     Card(
                       color: AppTheme.bone,
                       child: ListTile(
-                        leading: const Icon(Icons.thunderstorm, color: AppTheme.emerald),
-                        title: Text((_data?['monsoon_banner'] ?? l10n.monsoonBanner).toString()),
+                        leading: const Icon(Icons.thunderstorm,
+                            color: AppTheme.emerald),
+                        title: Text(
+                            (_data?['monsoon_banner'] ?? l10n.monsoonBanner)
+                                .toString()),
                       ),
                     ),
                   if (_data?['waterlogging_warning'] == true)
                     Card(
                       color: AppTheme.vermilion.withValues(alpha: 0.12),
                       child: ListTile(
-                        leading: const Icon(Icons.warning_amber, color: AppTheme.vermilion),
-                        title: Text((_data?['waterlogging_message'] ?? 'Waterlogging risk').toString()),
+                        leading: const Icon(Icons.warning_amber,
+                            color: AppTheme.vermilion),
+                        title: Text((_data?['waterlogging_message'] ??
+                                'Waterlogging risk')
+                            .toString()),
                       ),
                     ),
                   Card(
@@ -117,15 +128,19 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                           const SizedBox(height: 6),
-                          Text((_data?['early_warning_message'] ?? '').toString()),
+                          Text((_data?['early_warning_message'] ?? '')
+                              .toString()),
                           const Divider(height: 20),
-                          Text('Next Irrigation: ${next?['date'] ?? 'Not needed this week'} • ${next?['water_mm'] ?? 0} mm (${next?['pump_runtime'] ?? '--'})'),
-                          Text('Best Power Hours: ${next?['recommended_power_window'] ?? '22:00 - 06:00'}'),
+                          Text(
+                              'Next Irrigation: ${next?['date'] ?? 'Not needed this week'} • ${next?['water_mm'] ?? 0} mm (${next?['pump_runtime'] ?? '--'})'),
+                          Text(
+                              'Best Power Hours: ${next?['recommended_power_window'] ?? '22:00 - 06:00'}'),
                           const SizedBox(height: 14),
                           ElevatedButton.icon(
                             onPressed: _logging ? null : _logTwoTapIrrigation,
                             icon: const Icon(Icons.water_drop),
-                            label: Text(_logging ? 'Logging...' : l10n.logIrrigation),
+                            label: Text(
+                                _logging ? 'Logging...' : l10n.logIrrigation),
                           ),
                         ],
                       ),
@@ -138,49 +153,71 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Seasonal Water Budget (${_data?['crop_name']})', style: Theme.of(context).textTheme.titleMedium),
+                            Text(
+                                'Seasonal Water Budget (${_data?['crop_name']})',
+                                style: Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: 8),
                             LinearProgressIndicator(
-                              value: ((budget['progress_pct'] as num?)?.toDouble() ?? 0) / 100.0,
+                              value: ((budget['progress_pct'] as num?)
+                                          ?.toDouble() ??
+                                      0) /
+                                  100.0,
                               minHeight: 10,
                             ),
                             const SizedBox(height: 6),
-                            Text('Used ${budget['used_mm']} mm of ${budget['target_mm']} mm (${budget['progress_pct']}%)'),
+                            Text(
+                                'Used ${budget['used_mm']} mm of ${budget['target_mm']} mm (${budget['progress_pct']}%)'),
                           ],
                         ),
                       ),
                     ),
                   const SizedBox(height: 8),
-                  Text('7-Day Soil Water Balance', style: Theme.of(context).textTheme.titleMedium),
+                  Text('7-Day Soil Water Balance',
+                      style: Theme.of(context).textTheme.titleMedium),
                   ...days.map((raw) {
                     final d = raw as Map<String, dynamic>;
                     final shouldIrrigate = d['irrigate'] == true;
-                    final recMm = (d['recommended_mm'] as num?)?.toDouble() ?? 0.0;
+                    final recMm =
+                        (d['recommended_mm'] as num?)?.toDouble() ?? 0.0;
                     return Card(
                       child: ListTile(
                         leading: Icon(
-                          shouldIrrigate ? Icons.water_drop : Icons.check_circle_outline,
-                          color: shouldIrrigate ? AppTheme.skyBlue : AppTheme.primaryGreen,
+                          shouldIrrigate
+                              ? Icons.water_drop
+                              : Icons.check_circle_outline,
+                          color: shouldIrrigate
+                              ? AppTheme.skyBlue
+                              : AppTheme.primaryGreen,
                         ),
-                        title: Text('${d['date']} • Soil: ${d['soil_water_mm']} mm'),
-                        subtitle: Text('ETc: ${d['etc_mm']} mm | Rain: ${d['effective_rain_mm']} mm'),
+                        title: Text(
+                            '${d['date']} • Soil: ${d['soil_water_mm']} mm'),
+                        subtitle: Text(
+                            'ETc: ${d['etc_mm']} mm | Rain: ${d['effective_rain_mm']} mm'),
                         trailing: shouldIrrigate
                             ? OutlinedButton(
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppTheme.emerald,
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 4),
                                   minimumSize: const Size(0, 32),
                                 ),
-                                onPressed: _logging ? null : () => _logTwoTapIrrigation(customMm: recMm),
+                                onPressed: _logging
+                                    ? null
+                                    : () =>
+                                        _logTwoTapIrrigation(customMm: recMm),
                                 child: Text(
                                   'Log $recMm mm',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                                  style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800),
                                 ),
                               )
                             : Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.emerald.withValues(alpha: 0.12),
+                                  color:
+                                      AppTheme.emerald.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(99),
                                 ),
                                 child: const Text(

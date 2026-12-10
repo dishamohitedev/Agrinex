@@ -33,7 +33,8 @@ class AuthController extends ChangeNotifier {
     try {
       await Future.wait([
         _loadLocalSession(),
-        if (minSplashDuration > Duration.zero) Future<void>.delayed(minSplashDuration),
+        if (minSplashDuration > Duration.zero)
+          Future<void>.delayed(minSplashDuration),
       ]);
     } finally {
       _isLoading = false;
@@ -49,7 +50,8 @@ class AuthController extends ChangeNotifier {
     final token = await _storage.getAccessToken();
     final userJson = await _storage.getUserJson();
     if (token != null && token.isNotEmpty && userJson != null) {
-      _user = UserSession.fromJson(jsonDecode(userJson) as Map<String, dynamic>);
+      _user =
+          UserSession.fromJson(jsonDecode(userJson) as Map<String, dynamic>);
       // Refresh user session in the background so offline timeouts never delay app launch.
       _refreshSessionInBackground(token);
     }
@@ -165,7 +167,8 @@ class AuthController extends ChangeNotifier {
         id: _user!.id,
         email: _user!.email,
         phone: _user!.phone,
-        name: (fullName != null && fullName.isNotEmpty) ? fullName : _user!.name,
+        name:
+            (fullName != null && fullName.isNotEmpty) ? fullName : _user!.name,
         role: _user!.role,
         isProfileComplete: true,
       );
@@ -181,7 +184,8 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> requestOtp(String phone) async {
-    await _api.post('/auth/otp/request', body: {'phone': phone}, withAuth: false);
+    await _api.post('/auth/otp/request',
+        body: {'phone': phone}, withAuth: false);
   }
 
   Future<void> verifyOtp({
@@ -191,7 +195,11 @@ class AuthController extends ChangeNotifier {
   }) async {
     final resp = await _api.post(
       '/auth/otp/verify',
-      body: {'phone': phone, 'otp': otp, if (name != null && name.isNotEmpty) 'name': name},
+      body: {
+        'phone': phone,
+        'otp': otp,
+        if (name != null && name.isNotEmpty) 'name': name
+      },
       withAuth: false,
     ) as Map<String, dynamic>;
 

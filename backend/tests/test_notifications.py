@@ -1,7 +1,6 @@
 import os
-import pytest
 from datetime import time, datetime
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -9,7 +8,6 @@ from app.dependencies.auth import get_current_user
 from app.irrigation.notification_service import NotificationService
 from app.irrigation.notification_store import NotificationStore
 from app.irrigation.reminder_store import ReminderStore
-from app.irrigation.notification_model import Notification
 
 def test_parse_slot_times():
     # Test standard day slot
@@ -155,7 +153,7 @@ def test_notification_router_endpoints(tmp_path):
     with patch("app.irrigation.notification_store.STORE_FILE", mock_notif_file), \
          patch("app.irrigation.reminder_store.STORE_FILE", mock_reminders_file), \
          patch("app.repositories.onboarding_repository.OnboardingRepository.get_profile", return_value=mock_profile):
-        
+
         # 1. Initialize today's reminder as pending
         today_str = datetime.now().strftime("%Y-%m-%d")
         ReminderStore.update_reminder("mock-user-123", today_str, {

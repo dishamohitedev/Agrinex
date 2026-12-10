@@ -15,7 +15,8 @@ class CommunityScreen extends StatefulWidget {
   State<CommunityScreen> createState() => _CommunityScreenState();
 }
 
-class _CommunityScreenState extends State<CommunityScreen> with SingleTickerProviderStateMixin {
+class _CommunityScreenState extends State<CommunityScreen>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabs = TabController(length: 2, vsync: this);
   String _selectedCategory = 'ALL';
   bool _loading = true;
@@ -64,7 +65,8 @@ class _CommunityScreenState extends State<CommunityScreen> with SingleTickerProv
       if (!mounted) return;
       setState(() {
         _posts = ((feed['posts'] as List?) ?? []).cast<Map<String, dynamic>>();
-        _videos = ((vids['videos'] as List?) ?? []).cast<Map<String, dynamic>>();
+        _videos =
+            ((vids['videos'] as List?) ?? []).cast<Map<String, dynamic>>();
       });
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
@@ -78,7 +80,8 @@ class _CommunityScreenState extends State<CommunityScreen> with SingleTickerProv
     final liked = post['is_liked_by_me'] == true;
     setState(() {
       post['is_liked_by_me'] = !liked;
-      post['likes_count'] = ((post['likes_count'] as num?)?.toInt() ?? 0) + (liked ? -1 : 1);
+      post['likes_count'] =
+          ((post['likes_count'] as num?)?.toInt() ?? 0) + (liked ? -1 : 1);
     });
     try {
       await context.read<ApiClient>().post('/community/post/$id/like');
@@ -102,15 +105,20 @@ class _CommunityScreenState extends State<CommunityScreen> with SingleTickerProv
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => Padding(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+          padding: EdgeInsets.fromLTRB(
+              16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text((post['title'] ?? post['content']).toString(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+              Text((post['title'] ?? post['content']).toString(),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, fontSize: 15)),
               const Divider(),
               if (comments.isEmpty)
-                const Padding(padding: EdgeInsets.all(12), child: Text('No replies yet. Be the first to reply!'))
+                const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Text('No replies yet. Be the first to reply!'))
               else
                 ...comments.map((raw) {
                   final c = raw as Map<String, dynamic>;
@@ -119,13 +127,22 @@ class _CommunityScreenState extends State<CommunityScreen> with SingleTickerProv
                     dense: true,
                     title: Row(
                       children: [
-                        Text((c['author_name'] ?? 'Farmer').toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                        Text((c['author_name'] ?? 'Farmer').toString(),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w700)),
                         if (isExpert) ...[
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(color: AppTheme.emerald.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(99)),
-                            child: const Text('EXPERT', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: AppTheme.emerald)),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                                color: AppTheme.emerald.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(99)),
+                            child: const Text('EXPERT',
+                                style: TextStyle(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppTheme.emerald)),
                           ),
                         ],
                       ],
@@ -137,7 +154,10 @@ class _CommunityScreenState extends State<CommunityScreen> with SingleTickerProv
               Row(
                 children: [
                   Expanded(
-                    child: TextField(controller: replyCtrl, decoration: const InputDecoration(hintText: 'Write an answer or comment...')),
+                    child: TextField(
+                        controller: replyCtrl,
+                        decoration: const InputDecoration(
+                            hintText: 'Write an answer or comment...')),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
@@ -146,10 +166,14 @@ class _CommunityScreenState extends State<CommunityScreen> with SingleTickerProv
                       if (txt.isEmpty) return;
                       replyCtrl.clear();
                       try {
-                        final added = await api.post('/community/post/$postId/comment', body: {'content': txt});
+                        final added = await api.post(
+                            '/community/post/$postId/comment',
+                            body: {'content': txt});
                         setSheet(() => comments.add(added));
                         if (mounted) {
-                          setState(() => post['comments_count'] = ((post['comments_count'] as num?)?.toInt() ?? 0) + 1);
+                          setState(() => post['comments_count'] =
+                              ((post['comments_count'] as num?)?.toInt() ?? 0) +
+                                  1);
                         }
                       } catch (_) {}
                     },
@@ -180,20 +204,31 @@ class _CommunityScreenState extends State<CommunityScreen> with SingleTickerProv
                 initialValue: postType,
                 decoration: const InputDecoration(labelText: 'Post Type'),
                 items: const [
-                  DropdownMenuItem(value: 'QUESTION', child: Text('Ask an Expert Question')),
-                  DropdownMenuItem(value: 'TIP', child: Text('Share Farming Tip')),
-                  DropdownMenuItem(value: 'SUCCESS_STORY', child: Text('Share Success Story')),
+                  DropdownMenuItem(
+                      value: 'QUESTION', child: Text('Ask an Expert Question')),
+                  DropdownMenuItem(
+                      value: 'TIP', child: Text('Share Farming Tip')),
+                  DropdownMenuItem(
+                      value: 'SUCCESS_STORY',
+                      child: Text('Share Success Story')),
                 ],
                 onChanged: (v) => setDialog(() => postType = v ?? 'QUESTION'),
               ),
               const SizedBox(height: 8),
-              TextField(controller: titleCtrl, decoration: const InputDecoration(labelText: 'Title')),
+              TextField(
+                  controller: titleCtrl,
+                  decoration: const InputDecoration(labelText: 'Title')),
               const SizedBox(height: 8),
-              TextField(controller: contentCtrl, maxLines: 3, decoration: const InputDecoration(labelText: 'Details')),
+              TextField(
+                  controller: contentCtrl,
+                  maxLines: 3,
+                  decoration: const InputDecoration(labelText: 'Details')),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel')),
             ElevatedButton(
               onPressed: () async {
                 if (contentCtrl.text.trim().isEmpty) return;
@@ -279,20 +314,35 @@ class _CommunityScreenState extends State<CommunityScreen> with SingleTickerProv
                               Expanded(
                                 child: Text(
                                   '${p['author_name'] ?? 'Farmer'} • ${p['district'] ?? ''}',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.walnutBrown),
+                                  style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppTheme.walnutBrown),
                                 ),
                               ),
                               if (isExpert)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(color: AppTheme.emerald.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(99)),
-                                  child: const Text('EXPERT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: AppTheme.emerald)),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                      color: AppTheme.emerald
+                                          .withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(99)),
+                                  child: const Text('EXPERT',
+                                      style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w900,
+                                          color: AppTheme.emerald)),
                                 ),
                             ],
                           ),
                           if ((p['title'] ?? '').toString().isNotEmpty) ...[
                             const SizedBox(height: 6),
-                            Text(p['title'].toString(), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppTheme.bottleGreen)),
+                            Text(p['title'].toString(),
+                                style: const TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.bottleGreen)),
                           ],
                           const SizedBox(height: 4),
                           Text((p['content'] ?? '').toString()),
@@ -301,13 +351,20 @@ class _CommunityScreenState extends State<CommunityScreen> with SingleTickerProv
                             children: [
                               TextButton.icon(
                                 onPressed: () => _toggleLike(p),
-                                icon: Icon(liked ? Icons.thumb_up : Icons.thumb_up_outlined, size: 17, color: liked ? AppTheme.emerald : null),
+                                icon: Icon(
+                                    liked
+                                        ? Icons.thumb_up
+                                        : Icons.thumb_up_outlined,
+                                    size: 17,
+                                    color: liked ? AppTheme.emerald : null),
                                 label: Text('${p['likes_count'] ?? 0}'),
                               ),
                               TextButton.icon(
                                 onPressed: () => _openComments(p),
-                                icon: const Icon(Icons.comment_outlined, size: 17),
-                                label: Text('${p['comments_count'] ?? 0} Replies'),
+                                icon: const Icon(Icons.comment_outlined,
+                                    size: 17),
+                                label:
+                                    Text('${p['comments_count'] ?? 0} Replies'),
                               ),
                             ],
                           ),
@@ -329,10 +386,15 @@ class _CommunityScreenState extends State<CommunityScreen> with SingleTickerProv
                       backgroundColor: AppTheme.bottleGreen,
                       child: Icon(Icons.play_arrow, color: AppTheme.pureWhite),
                     ),
-                    title: Text((v['title'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w800)),
-                    subtitle: Text('${v['topic']} • ${v['duration']} • ${v['speaker']}\n${v['summary']}'),
+                    title: Text((v['title'] ?? '').toString(),
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: Text(
+                        '${v['topic']} • ${v['duration']} • ${v['speaker']}\n${v['summary']}'),
                     isThreeLine: true,
-                    onTap: () => launchUrl(Uri.parse((v['video_url'] ?? 'https://www.youtube.com').toString()), mode: LaunchMode.externalApplication),
+                    onTap: () => launchUrl(
+                        Uri.parse((v['video_url'] ?? 'https://www.youtube.com')
+                            .toString()),
+                        mode: LaunchMode.externalApplication),
                   ),
                 );
               },

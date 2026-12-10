@@ -7,7 +7,6 @@ Single responsibility: all database operations on the `community_comments` table
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
 from app.database.supabase import admin_supabase
 

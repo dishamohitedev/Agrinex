@@ -20,7 +20,9 @@ class OfflineStatusBanner extends StatelessWidget {
     final isPendingOnly = sync.isOnline;
     return Container(
       width: double.infinity,
-      color: isPendingOnly ? AppTheme.bone : AppTheme.vermilion.withValues(alpha: 0.12),
+      color: isPendingOnly
+          ? AppTheme.bone
+          : AppTheme.vermilion.withValues(alpha: 0.12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,11 +38,15 @@ class OfflineStatusBanner extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isPendingOnly ? l10n.waitingToSync(sync.pendingCount) : l10n.offlineBanner,
+                  isPendingOnly
+                      ? l10n.waitingToSync(sync.pendingCount)
+                      : l10n.offlineBanner,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: isPendingOnly ? AppTheme.walnutBrown : AppTheme.vermilion,
+                    color: isPendingOnly
+                        ? AppTheme.walnutBrown
+                        : AppTheme.vermilion,
                   ),
                 ),
               ),
@@ -59,13 +65,16 @@ class OfflineStatusBanner extends StatelessWidget {
                             SizedBox(
                               width: 12,
                               height: 12,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.tangerine),
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: AppTheme.tangerine),
                             ),
                             SizedBox(width: 6),
-                            Text('Syncing...', style: TextStyle(fontWeight: FontWeight.w800)),
+                            Text('Syncing...',
+                                style: TextStyle(fontWeight: FontWeight.w800)),
                           ],
                         )
-                      : Text(l10n.syncNow, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      : Text(l10n.syncNow,
+                          style: const TextStyle(fontWeight: FontWeight.w800)),
                 ),
                 TextButton(
                   style: TextButton.styleFrom(
@@ -73,8 +82,11 @@ class OfflineStatusBanner extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     minimumSize: const Size(0, 32),
                   ),
-                  onPressed: sync.isSyncing ? null : () => sync.clearPendingQueue(),
-                  child: const Text('Clear', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  onPressed:
+                      sync.isSyncing ? null : () => sync.clearPendingQueue(),
+                  child: const Text('Clear',
+                      style:
+                          TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                 ),
               ],
             ],
@@ -140,12 +152,14 @@ class AsyncStateView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, size: 42, color: AppTheme.vermilion),
+              const Icon(Icons.error_outline,
+                  size: 42, color: AppTheme.vermilion),
               const SizedBox(height: 8),
               Text(error!, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(backgroundColor: AppTheme.tangerine),
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.tangerine),
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
                 label: Text(l10n.retry),

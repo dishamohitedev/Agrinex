@@ -10,28 +10,28 @@ CROP_SOIL_COMPATIBILITY = {
     "Sorghum": ["Black", "Alluvial", "Loamy", "Red"],
     "Pearl Millet": ["Sandy", "Black", "Red", "Loamy"],
     "Finger Millet": ["Red", "Loamy", "Sandy", "Laterite"],
-    
+
     # Pulses
     "Chickpea": ["Alluvial", "Clayey", "Loamy", "Black"],
     "Pigeon Pea": ["Alluvial", "Loamy", "Black", "Red"],
     "Green Gram": ["Alluvial", "Loamy", "Black", "Red"],
     "Black Gram": ["Alluvial", "Loamy", "Black", "Red"],
     "Lentil": ["Alluvial", "Clayey", "Loamy", "Black"],
-    
+
     # Oilseeds
     "Soybean": ["Black", "Loamy", "Alluvial"],
     "Groundnut": ["Sandy", "Red", "Loamy"],
     "Mustard": ["Alluvial", "Loamy", "Sandy"],
     "Sesame": ["Alluvial", "Loamy", "Red", "Sandy"],
     "Sunflower": ["Black", "Alluvial", "Loamy", "Red"],
-    
+
     # Cash / Commercial
     "Sugarcane": ["Alluvial", "Black", "Loamy", "Clayey"],
     "Cotton": ["Black", "Alluvial", "Loamy"],
     "Jute": ["Alluvial", "Loamy"],
     "Tobacco": ["Alluvial", "Loamy", "Sandy", "Red"],
     "Rubber": ["Laterite", "Red", "Sandy"],
-    
+
     # Fruits
     "Mango": ["Alluvial", "Loamy", "Red", "Laterite"],
     "Banana": ["Alluvial", "Loamy", "Black", "Clayey"],
@@ -42,7 +42,7 @@ CROP_SOIL_COMPATIBILITY = {
     "Guava": ["Alluvial", "Loamy", "Black", "Red"],
     "Pomegranate": ["Alluvial", "Loamy", "Black", "Red"],
     "Grapes": ["Alluvial", "Loamy", "Black", "Red"],
-    
+
     # Spices
     "Turmeric": ["Laterite", "Red", "Loamy", "Alluvial"],
     "Ginger": ["Laterite", "Red", "Loamy", "Alluvial"],
@@ -50,7 +50,7 @@ CROP_SOIL_COMPATIBILITY = {
     "Black Pepper": ["Laterite", "Red", "Loamy", "Alluvial"],
     "Coriander": ["Alluvial", "Loamy", "Black"],
     "Cumin": ["Alluvial", "Loamy", "Black"],
-    
+
     # Vegetables
     "Tomato": ["Alluvial", "Loamy", "Black", "Red", "Sandy"],
     "Onion": ["Alluvial", "Loamy", "Black", "Red", "Sandy"],
@@ -60,18 +60,18 @@ CROP_SOIL_COMPATIBILITY = {
     "Potato": ["Alluvial", "Loamy", "Black", "Red", "Sandy"],
     "Cabbage": ["Alluvial", "Loamy", "Black", "Red", "Sandy"],
     "Cauliflower": ["Alluvial", "Loamy", "Black", "Red", "Sandy"],
-    
+
     # Flowers
     "Rose": ["Alluvial", "Loamy", "Red"],
     "Marigold": ["Alluvial", "Loamy", "Red"],
     "Tuberose": ["Alluvial", "Loamy", "Red"],
     "Jasmine": ["Alluvial", "Loamy", "Red"],
-    
+
     # Medicinal
     "Ashwagandha": ["Sandy", "Loamy", "Red"],
     "Tulsi": ["Sandy", "Loamy", "Red"],
     "Aloe Vera": ["Sandy", "Loamy", "Red"],
-    
+
     # Fodder
     "Berseem": ["Alluvial", "Loamy", "Black", "Clayey"],
     "Lucerne": ["Alluvial", "Loamy", "Black", "Clayey"],

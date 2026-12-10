@@ -21,12 +21,12 @@ class FinalScoreScorer:
             0.15 * breakdown.water_score +
             0.10 * breakdown.season_score
         )
-        
+
         # Risk factor penalty:
         # If the risk_score is extremely low (meaning high risk), we can apply a small penalty.
         # E.g., if risk is below 70, deduct up to 10 points proportional to risk severity.
         if breakdown.risk_score < 70.0:
             penalty = (70.0 - breakdown.risk_score) * 0.2
             raw_score -= penalty
-            
+
         return round(max(0.0, min(100.0, raw_score)), 1)

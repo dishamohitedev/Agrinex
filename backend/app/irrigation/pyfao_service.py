@@ -24,14 +24,14 @@ class PyFAOService:
             temp_max=weather.temp_max,
             api_eto=weather.eto
         )
-        
+
         # 2. Resolve ETc (ETc = Kc * ETo)
         etc = ETcCalculator.calculate_etc(
             eto=eto,
             crop_name=crop_name,
             growth_stage=growth_stage
         )
-        
+
         # The daily crop water requirement is equal to ETc (expressed in mm/day)
         return PyFAOOutput(
             eto=eto,

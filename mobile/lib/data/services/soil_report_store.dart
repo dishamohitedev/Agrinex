@@ -25,7 +25,8 @@ class SoilReportStore {
       await reportsDir.create(recursive: true);
     }
     final key = farmKey(farmName);
-    final ext = p.extension(sourcePath).isNotEmpty ? p.extension(sourcePath) : '.jpg';
+    final ext =
+        p.extension(sourcePath).isNotEmpty ? p.extension(sourcePath) : '.jpg';
     final destPath = p.join(reportsDir.path, 'report_$key$ext');
     await File(sourcePath).copy(destPath);
 
@@ -44,8 +45,10 @@ class SoilReportStore {
     required String farmId,
     required String farmName,
   }) async {
-    final byId = await LocalDatabase.instance.getCache('soil_report_meta_$farmId');
-    final byName = await LocalDatabase.instance.getCache('soil_report_meta_name_${farmKey(farmName)}');
+    final byId =
+        await LocalDatabase.instance.getCache('soil_report_meta_$farmId');
+    final byName = await LocalDatabase.instance
+        .getCache('soil_report_meta_name_${farmKey(farmName)}');
     final meta = (byId is Map<String, dynamic> ? byId : null) ??
         (byName is Map<String, dynamic> ? byName : null);
     final path = meta?['local_report_path']?.toString();
@@ -63,11 +66,14 @@ class SoilReportStore {
     if (farmId.isNotEmpty) {
       await LocalDatabase.instance.putCache('soil_$farmId', soilBody);
     }
-    await LocalDatabase.instance.putCache('soil_name_${farmKey(farmName)}', soilBody);
+    await LocalDatabase.instance
+        .putCache('soil_name_${farmKey(farmName)}', soilBody);
   }
 
-  static Future<Map<String, dynamic>?> getSoilCacheByName(String farmName) async {
-    final cached = await LocalDatabase.instance.getCache('soil_name_${farmKey(farmName)}');
+  static Future<Map<String, dynamic>?> getSoilCacheByName(
+      String farmName) async {
+    final cached =
+        await LocalDatabase.instance.getCache('soil_name_${farmKey(farmName)}');
     return cached is Map<String, dynamic> ? cached : null;
   }
 }

@@ -10,7 +10,7 @@ class ElectricityOptimizer:
         and continuous day slots for states like Punjab.
         """
         state_lower = (state or "").lower().strip()
-        
+
         try:
             # Parse the date
             if isinstance(date_str, str):
@@ -20,25 +20,25 @@ class ElectricityOptimizer:
             week_num = dt.isocalendar().week
         except Exception:
             week_num = 1
-            
+
         # 1. Maharashtra: Weekly rotating day/night blocks
         if "maharashtra" in state_lower or state_lower == "mh":
             if week_num % 2 == 0:
                 return "08:00 AM - 04:00 PM (Day Slot)"
             else:
                 return "10:00 PM - 06:00 AM (Night Slot)"
-                
+
         # 2. Punjab: Standard 8-hour day slots (paddy/agricultural guarantee)
         elif "punjab" in state_lower or state_lower == "pb":
             return "09:00 AM - 05:00 PM (Day Slot)"
-            
+
         # 3. Gujarat: Weekly rotating 3-phase agricultural slots
         elif "gujarat" in state_lower or state_lower == "gj":
             if week_num % 2 == 0:
                 return "08:00 AM - 04:00 PM (Day Slot)"
             else:
                 return "10:00 PM - 06:00 AM (Night Slot)"
-                
+
         # Default fallback slot
         return "08:00 AM - 04:00 PM (Day Slot)"
 
@@ -62,27 +62,27 @@ class ElectricityOptimizer:
 
         # 1. Calculate total water volume required in Liters
         total_liters = farm_size * water_mm * 4046.86
-        
+
         # 2. Estimate pump flow rate based on HP (assumes 3000 Liters/hour per HP at standard head)
         flow_rate_lph = pump_hp * 3000.0
-        
+
         # 3. Calculate run time in hours
         runtime_hours = total_liters / flow_rate_lph
-        
+
         # 4. Format run time string (e.g. "1 hr 15 mins")
         hours_int = int(runtime_hours)
         minutes_int = int(round((runtime_hours - hours_int) * 60))
-        
+
         # Carry over minutes to hours if rounded to 60
         if minutes_int >= 60:
             hours_int += 1
             minutes_int -= 60
-            
+
         if hours_int > 0:
             runtime_str = f"{hours_int} hr {minutes_int} mins" if minutes_int > 0 else f"{hours_int} hr"
         else:
             runtime_str = f"{minutes_int} mins"
-            
+
         return {
             "volume_liters": round(total_liters, 1),
             "flow_rate_lph": round(flow_rate_lph, 1),

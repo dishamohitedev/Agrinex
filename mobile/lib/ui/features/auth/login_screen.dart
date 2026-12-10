@@ -163,11 +163,13 @@ class _LoginScreenState extends State<LoginScreen> {
       prefixIcon: Icon(icon, color: AppTheme.walnutBrown),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
+        borderSide:
+            BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
+        borderSide:
+            BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -187,7 +189,11 @@ class _LoginScreenState extends State<LoginScreen> {
         height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [AppTheme.bottleGreen, AppTheme.emerald, AppTheme.bottleGreen],
+            colors: [
+              AppTheme.bottleGreen,
+              AppTheme.emerald,
+              AppTheme.bottleGreen
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -324,7 +330,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         enabled: !_submitting && !_otpSent,
                         keyboardType: TextInputType.emailAddress,
                         autocorrect: false,
-                        textInputAction: _otpSent ? TextInputAction.next : TextInputAction.done,
+                        textInputAction: _otpSent
+                            ? TextInputAction.next
+                            : TextInputAction.done,
                         onSubmitted: (_) {
                           if (!_otpSent) _sendOtp();
                         },
@@ -350,7 +358,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           enabled: !_submitting,
                           keyboardType: TextInputType.number,
                           maxLength: 8,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly
+                          ],
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) => _verifyOtp(),
                           decoration: _fieldDecoration(
@@ -366,7 +376,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           decoration: BoxDecoration(
                             color: AppTheme.emerald.withValues(alpha: 0.10),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppTheme.emerald.withValues(alpha: 0.28)),
+                            border: Border.all(
+                                color:
+                                    AppTheme.emerald.withValues(alpha: 0.28)),
                           ),
                           child: Text(
                             _info!,
@@ -385,7 +397,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           decoration: BoxDecoration(
                             color: AppTheme.vermilion.withValues(alpha: 0.10),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppTheme.vermilion.withValues(alpha: 0.28)),
+                            border: Border.all(
+                                color:
+                                    AppTheme.vermilion.withValues(alpha: 0.28)),
                           ),
                           child: Text(
                             _error!,
@@ -401,7 +415,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.tangerine,
-                          disabledBackgroundColor: AppTheme.tangerine.withValues(alpha: 0.7),
+                          disabledBackgroundColor:
+                              AppTheme.tangerine.withValues(alpha: 0.7),
                           foregroundColor: AppTheme.pureWhite,
                           disabledForegroundColor: AppTheme.pureWhite,
                           padding: const EdgeInsets.symmetric(vertical: 15),
@@ -409,7 +424,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        onPressed: _submitting ? null : (_otpSent ? _verifyOtp : _sendOtp),
+                        onPressed: _submitting
+                            ? null
+                            : (_otpSent ? _verifyOtp : _sendOtp),
                         child: _submitting
                             ? const SizedBox(
                                 height: 20,
@@ -422,7 +439,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             : Text(
                                 _otpSent
                                     ? 'VERIFY & CONTINUE'
-                                    : (_isSignUp ? 'SEND REGISTRATION OTP' : 'SEND OTP'),
+                                    : (_isSignUp
+                                        ? 'SEND REGISTRATION OTP'
+                                        : 'SEND OTP'),
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w900,
@@ -448,13 +467,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                       const SizedBox(height: 8),
                       TextButton(
-                        style: TextButton.styleFrom(foregroundColor: AppTheme.emerald),
+                        style: TextButton.styleFrom(
+                            foregroundColor: AppTheme.emerald),
                         onPressed: _submitting ? null : _toggleMode,
                         child: Text(
                           _isSignUp
                               ? 'Already have an account? Sign In'
                               : 'New to Agrinex? Create Account',
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w800, fontSize: 13),
                         ),
                       ),
                     ],

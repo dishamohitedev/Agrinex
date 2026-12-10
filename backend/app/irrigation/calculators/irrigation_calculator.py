@@ -35,9 +35,9 @@ class IrrigationCalculator:
         nir = etc - effective_rainfall
         if nir <= 0:
             return 0.0
-            
+
         # 2. Apply Irrigation System Efficiency (eta)
         eta = cls.get_system_efficiency(method_name)
         gir = nir / eta
-        
+
         return round(gir, 2)

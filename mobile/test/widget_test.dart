@@ -31,7 +31,9 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('LoginScreen toggles Sign In and Create Account without server UI', (tester) async {
+  testWidgets(
+      'LoginScreen toggles Sign In and Create Account without server UI',
+      (tester) async {
     final storage = SecureTokenStorage();
     final api = ApiClient(tokenStorage: storage);
     final auth = AuthController(apiClient: api, tokenStorage: storage);
@@ -75,7 +77,9 @@ void main() {
     expect(find.text('PASSWORD'), findsNothing);
   });
 
-  testWidgets('OnboardingScreen offers GPS/Manual location and conditional soil report flow', (tester) async {
+  testWidgets(
+      'OnboardingScreen offers GPS/Manual location and conditional soil report flow',
+      (tester) async {
     final storage = SecureTokenStorage();
     final api = ApiClient(tokenStorage: storage);
     final auth = AuthController(apiClient: api, tokenStorage: storage);

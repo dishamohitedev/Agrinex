@@ -1,6 +1,5 @@
 import httpx
 import logging
-from typing import List, Optional
 from datetime import datetime, timedelta
 from app.irrigation.models import DailyWeather, WeatherForecastData
 
@@ -36,14 +35,14 @@ class WeatherService:
                 data = response.json()
                 daily = data.get("daily", {})
                 hourly = data.get("hourly", {})
-                
+
                 dates = daily.get("time", [])
                 temp_maxs = daily.get("temperature_2m_max", [])
                 temp_mins = daily.get("temperature_2m_min", [])
                 precips = daily.get("precipitation_sum", [])
                 winds = daily.get("wind_speed_10m_max", [])
                 etos = daily.get("et0_fao_evapotranspiration", [])
-                
+
                 hourly_rh = hourly.get("relative_humidity_2m", [])
 
                 daily_forecasts = []
@@ -53,7 +52,7 @@ class WeatherService:
                     end_idx = (i + 1) * 24
                     day_rh_slice = hourly_rh[start_idx:end_idx] if len(hourly_rh) >= end_idx else []
                     mean_rh = sum(day_rh_slice) / len(day_rh_slice) if day_rh_slice else 65.0 # default fallback 65%
-                    
+
                     # Open-Meteo wind speed is in km/h. Keep it as km/h.
                     daily_forecasts.append(DailyWeather(
                         date=dates[i],
@@ -64,7 +63,7 @@ class WeatherService:
                         relative_humidity=round(mean_rh, 1),
                         eto=float(etos[i]) if (etos and etos[i] is not None) else None
                     ))
-                    
+
                 if daily_forecasts:
                     return WeatherForecastData(daily_forecasts=daily_forecasts)
             else:
@@ -80,7 +79,7 @@ class WeatherService:
         """Generates a realistic 7-day weather forecast fallback."""
         daily_forecasts = []
         today = datetime.now()
-        
+
         # Simple weather pattern (mix of dry days and one minor rain shower day)
         for i in range(7):
             forecast_date = (today + timedelta(days=i)).strftime("%Y-%m-%d")
@@ -95,5 +94,5 @@ class WeatherService:
                 relative_humidity=65.0,
                 eto=None # Triggers Hargreaves-Samani calculation
             ))
-            
+
         return WeatherForecastData(daily_forecasts=daily_forecasts)

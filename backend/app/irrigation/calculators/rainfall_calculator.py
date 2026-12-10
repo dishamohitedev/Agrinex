@@ -19,5 +19,5 @@ class RainfallCalculator:
             peff = 0.8 * (total_rainfall_mm - 2.0)
         else:
             peff = 0.7 * (total_rainfall_mm - 2.0)
-            
+
         return round(max(0.0, peff), 2)

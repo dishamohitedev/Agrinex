@@ -16,7 +16,8 @@ class CropsHubScreen extends StatefulWidget {
   State<CropsHubScreen> createState() => _CropsHubScreenState();
 }
 
-class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProviderStateMixin {
+class _CropsHubScreenState extends State<CropsHubScreen>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabs;
   Map<String, dynamic>? _cropPlan;
   Map<String, dynamic>? _sowingPlan;
@@ -33,7 +34,8 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 3, vsync: this, initialIndex: widget.initialTab);
+    _tabs =
+        TabController(length: 3, vsync: this, initialIndex: widget.initialTab);
     _loadPlans();
   }
 
@@ -51,7 +53,9 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
     try {
       final sync = context.read<OfflineSyncRepository>();
       final plan = await sync.fetchWithCache('crop_plan', '/sowing/crop-plan');
-      final sowing = await sync.fetchWithCache('sowing_$_selectedCrop', '/sowing/plan', query: {'crop_name': _selectedCrop});
+      final sowing = await sync.fetchWithCache(
+          'sowing_$_selectedCrop', '/sowing/plan',
+          query: {'crop_name': _selectedCrop});
       if (mounted) {
         setState(() {
           _cropPlan = plan;
@@ -69,7 +73,8 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
     if (_pickedImages.length >= 3) return;
     final picker = ImagePicker();
     // Compress on device (~1 MP maxWidth 1024, quality 78) before upload
-    final file = await picker.pickImage(source: source, maxWidth: 1024, maxHeight: 1024, imageQuality: 78);
+    final file = await picker.pickImage(
+        source: source, maxWidth: 1024, maxHeight: 1024, imageQuality: 78);
     if (file != null && mounted) {
       setState(() => _pickedImages.add(file.path));
     }
@@ -101,7 +106,8 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
           imagePaths: List<String>.from(_pickedImages),
         );
         if (mounted) {
-          setState(() => _scanMessage = 'No internet connection. Photos queued and will upload automatically when online.');
+          setState(() => _scanMessage =
+              'No internet connection. Photos queued and will upload automatically when online.');
         }
       } else if (mounted) {
         setState(() => _scanMessage = e.message);
@@ -113,7 +119,8 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
         imagePaths: List<String>.from(_pickedImages),
       );
       if (mounted) {
-        setState(() => _scanMessage = 'Connection unavailable. Photos queued and will upload automatically when online.');
+        setState(() => _scanMessage =
+            'Connection unavailable. Photos queued and will upload automatically when online.');
       }
     } finally {
       if (mounted) setState(() => _scanning = false);
@@ -190,27 +197,38 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('${p['crop_name']} (${p['season']})', style: Theme.of(context).textTheme.titleMedium),
+                        Text('${p['crop_name']} (${p['season']})',
+                            style: Theme.of(context).textTheme.titleMedium),
                         Chip(label: Text('Risk: ${risk['level']}')),
                       ],
                     ),
-                    Text('Varieties: ${(p['seed_varieties'] as List<dynamic>).join(', ')}'),
+                    Text(
+                        'Varieties: ${(p['seed_varieties'] as List<dynamic>).join(', ')}'),
                     const SizedBox(height: 6),
-                    Text('Investment: Rs. ${inv['total_inr']} (Rs. ${inv['per_acre_inr']}/acre)'),
-                      Text(
+                    Text(
+                        'Investment: Rs. ${inv['total_inr']} (Rs. ${inv['per_acre_inr']}/acre)'),
+                    Text(
                       'Profit Range: Rs. ${profit['low']} to Rs. ${profit['high']} (Likely: Rs. ${profit['likely']})',
-                      style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.emerald),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w800, color: AppTheme.emerald),
                     ),
                     const SizedBox(height: 4),
-                    Text('Why: ${(risk['reasons'] as List<dynamic>).join(' ')}', style: const TextStyle(fontSize: 13)),
+                    Text('Why: ${(risk['reasons'] as List<dynamic>).join(' ')}',
+                        style: const TextStyle(fontSize: 13)),
                     if (schemes.isNotEmpty) ...[
                       const SizedBox(height: 6),
-                      Text('Eligible Schemes: ${schemes.map((s) => s['name']).join(', ')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.amberGlow)),
+                      Text(
+                          'Eligible Schemes: ${schemes.map((s) => s['name']).join(', ')}',
+                          style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.amberGlow)),
                     ],
                     const SizedBox(height: 8),
                     OutlinedButton(
                       onPressed: () {
-                        setState(() => _selectedCrop = p['crop_name'].toString());
+                        setState(
+                            () => _selectedCrop = p['crop_name'].toString());
                         _tabs.animateTo(1);
                         _loadPlans();
                       },
@@ -237,9 +255,16 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
           DropdownButtonFormField<String>(
             initialValue: _selectedCrop,
             decoration: const InputDecoration(labelText: 'Selected Crop'),
-            items: const ['Soybean', 'Rice', 'Wheat', 'Cotton', 'Maize', 'Chickpea', 'Onion', 'Moong (Green Gram)']
-                .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                .toList(),
+            items: const [
+              'Soybean',
+              'Rice',
+              'Wheat',
+              'Cotton',
+              'Maize',
+              'Chickpea',
+              'Onion',
+              'Moong (Green Gram)'
+            ].map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
             onChanged: (v) {
               if (v != null) {
                 setState(() => _selectedCrop = v);
@@ -255,20 +280,30 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Best Sowing Date: ${_sowingPlan!['best_sowing_date']}', style: Theme.of(context).textTheme.titleLarge),
+                    Text(
+                        'Best Sowing Date: ${_sowingPlan!['best_sowing_date']}',
+                        style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 6),
-                    Text('Alternate Dates: ${(_sowingPlan!['alternate_dates'] as List<dynamic>).join(', ')}'),
+                    Text(
+                        'Alternate Dates: ${(_sowingPlan!['alternate_dates'] as List<dynamic>).join(', ')}'),
                     const Divider(height: 20),
-                    Text('Seed Quantity: ${_sowingPlan!['seed_quantity']['amount']} ${_sowingPlan!['seed_quantity']['unit']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Text('Seed Treatment: ${_sowingPlan!['seed_treatment']['treatment']}'),
+                    Text(
+                        'Seed Quantity: ${_sowingPlan!['seed_quantity']['amount']} ${_sowingPlan!['seed_quantity']['unit']}',
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text(
+                        'Seed Treatment: ${_sowingPlan!['seed_treatment']['treatment']}'),
                     Text('Dose: ${_sowingPlan!['seed_treatment']['dose']}'),
                     const SizedBox(height: 8),
                     Text(
-                      _sowingPlan!['seed_treatment']['verification_note'].toString(),
-                      style: const TextStyle(fontSize: 12, color: AppTheme.warmAmber),
+                      _sowingPlan!['seed_treatment']['verification_note']
+                          .toString(),
+                      style: const TextStyle(
+                          fontSize: 12, color: AppTheme.warmAmber),
                     ),
                     const Divider(height: 20),
-                    ...((_sowingPlan!['weather_advisories'] as List<dynamic>?) ?? [])
+                    ...((_sowingPlan!['weather_advisories']
+                                as List<dynamic>?) ??
+                            [])
                         .map((a) => Text('• $a')),
                   ],
                 ),
@@ -280,7 +315,8 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
   }
 
   Widget _buildCropHealthTab(AppLocalizations l10n) {
-    final pestRef = _scanResult?['pesticide_reference'] as Map<String, dynamic>?;
+    final pestRef =
+        _scanResult?['pesticide_reference'] as Map<String, dynamic>?;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -295,7 +331,9 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
                 Expanded(
                   child: Text(
                     'Camera guidance: Fill the frame with the affected leaf in bright daylight. You can attach up to 3 photos.',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.bottleGreen),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.bottleGreen),
                   ),
                 ),
               ],
@@ -307,7 +345,9 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
           children: [
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: _pickedImages.length >= 3 ? null : () => _pickLeafPhoto(ImageSource.camera),
+                onPressed: _pickedImages.length >= 3
+                    ? null
+                    : () => _pickLeafPhoto(ImageSource.camera),
                 icon: const Icon(Icons.camera_alt),
                 label: Text(l10n.takePhoto),
               ),
@@ -315,7 +355,9 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
             const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: _pickedImages.length >= 3 ? null : () => _pickLeafPhoto(ImageSource.gallery),
+                onPressed: _pickedImages.length >= 3
+                    ? null
+                    : () => _pickLeafPhoto(ImageSource.gallery),
                 icon: const Icon(Icons.photo_library),
                 label: Text(l10n.pickGallery),
               ),
@@ -333,20 +375,24 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
                 .entries
                 .map((e) => Chip(
                       label: Text('Photo ${e.key + 1}'),
-                      onDeleted: () => setState(() => _pickedImages.removeAt(e.key)),
+                      onDeleted: () =>
+                          setState(() => _pickedImages.removeAt(e.key)),
                     ))
                 .toList(),
           ),
           const SizedBox(height: 10),
           ElevatedButton(
             onPressed: _scanning ? null : _runScan,
-            child: _scanning ? const CircularProgressIndicator(color: Colors.white) : const Text('Analyze Crop Health'),
+            child: _scanning
+                ? const CircularProgressIndicator(color: Colors.white)
+                : const Text('Analyze Crop Health'),
           ),
         ],
         if (_scanMessage != null)
           Card(
             color: const Color(0xFFFEF3C7),
-            child: Padding(padding: const EdgeInsets.all(14), child: Text(_scanMessage!)),
+            child: Padding(
+                padding: const EdgeInsets.all(14), child: Text(_scanMessage!)),
           ),
         if (_scanResult != null)
           Card(
@@ -364,7 +410,9 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
-                      Chip(label: Text('${_scanResult!['confidence']}% confidence')),
+                      Chip(
+                          label: Text(
+                              '${_scanResult!['confidence']}% confidence')),
                     ],
                   ),
                   if (_scanResult!['consult_expert'] == true)
@@ -375,19 +423,29 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
                         color: AppTheme.vermilion.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Text(l10n.consultExpertBadge, style: const TextStyle(color: AppTheme.vermilion, fontWeight: FontWeight.w800)),
+                      child: Text(l10n.consultExpertBadge,
+                          style: const TextStyle(
+                              color: AppTheme.vermilion,
+                              fontWeight: FontWeight.w800)),
                     ),
-                  if (_scanResult!['deficiency'] != null) Text('Possible Deficiency: ${_scanResult!['deficiency']}'),
-                  Text('Estimated Treatment Cost: Rs. ${_scanResult!['estimated_cost_inr'] ?? 0}'),
+                  if (_scanResult!['deficiency'] != null)
+                    Text('Possible Deficiency: ${_scanResult!['deficiency']}'),
+                  Text(
+                      'Estimated Treatment Cost: Rs. ${_scanResult!['estimated_cost_inr'] ?? 0}'),
                   const Divider(height: 18),
-                  ...((_scanResult!['recommendation'] as List<dynamic>?) ?? []).map((r) => Text('• $r')),
+                  ...((_scanResult!['recommendation'] as List<dynamic>?) ?? [])
+                      .map((r) => Text('• $r')),
                   if (pestRef != null) ...[
                     const Divider(height: 18),
-                    Text(l10n.safetyNoteTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    Text(l10n.safetyNoteTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
                     Text('Vetted Reference: ${pestRef['vetted_chemical']}'),
                     Text('Dose: ${pestRef['dose']}'),
-                    Text('Waiting Period: ${pestRef['waiting_period_days']} days'),
-                    Text(pestRef['safety_note'].toString(), style: const TextStyle(fontSize: 12, color: AppTheme.warmAmber)),
+                    Text(
+                        'Waiting Period: ${pestRef['waiting_period_days']} days'),
+                    Text(pestRef['safety_note'].toString(),
+                        style: const TextStyle(
+                            fontSize: 12, color: AppTheme.warmAmber)),
                   ],
                 ],
               ),

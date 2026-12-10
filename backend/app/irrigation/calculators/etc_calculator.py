@@ -1,4 +1,4 @@
-from typing import Dict, Any
+from typing import Dict
 
 # FAO-56 standard crop coefficients (Kc) for main stages: Initial, Development, Mid, and Late.
 # Sources: FAO Irrigation and Drainage Paper No. 56.

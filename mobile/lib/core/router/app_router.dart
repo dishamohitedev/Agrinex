@@ -65,25 +65,33 @@ GoRouter buildAppRouter(AuthController auth) {
         },
         branches: [
           StatefulShellBranch(routes: [
-            GoRoute(path: '/today', builder: (context, state) => const TodayScreen()),
+            GoRoute(
+                path: '/today',
+                builder: (context, state) => const TodayScreen()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/farm', builder: (context, state) => const FarmProfileScreen()),
+            GoRoute(
+                path: '/farm',
+                builder: (context, state) => const FarmProfileScreen()),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: '/crops',
               builder: (context, state) {
-                final tab = state.uri.queryParameters['tab'] == 'health' ? 2 : 0;
+                final tab =
+                    state.uri.queryParameters['tab'] == 'health' ? 2 : 0;
                 return CropsHubScreen(initialTab: tab);
               },
             ),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/money', builder: (context, state) => const FinanceScreen()),
+            GoRoute(
+                path: '/money',
+                builder: (context, state) => const FinanceScreen()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/more', builder: (context, state) => const MoreScreen()),
+            GoRoute(
+                path: '/more', builder: (context, state) => const MoreScreen()),
           ]),
         ],
       ),
@@ -114,14 +122,16 @@ GoRouter buildAppRouter(AuthController auth) {
       GoRoute(
         path: '/storage',
         builder: (context, state) => StorageScreen(
-          initialYield: double.tryParse(state.uri.queryParameters['yield'] ?? ''),
+          initialYield:
+              double.tryParse(state.uri.queryParameters['yield'] ?? ''),
           initialCrop: state.uri.queryParameters['crop'],
         ),
       ),
       GoRoute(
         path: '/selling',
         builder: (context, state) => SmartSellingScreen(
-          initialYield: double.tryParse(state.uri.queryParameters['yield'] ?? ''),
+          initialYield:
+              double.tryParse(state.uri.queryParameters['yield'] ?? ''),
           initialCrop: state.uri.queryParameters['crop'],
         ),
       ),
@@ -144,13 +154,20 @@ class _FarmerShellScaffold extends StatelessWidget {
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (idx) => navigationShell.goBranch(idx, initialLocation: idx == navigationShell.currentIndex),
+        onDestinationSelected: (idx) => navigationShell.goBranch(idx,
+            initialLocation: idx == navigationShell.currentIndex),
         destinations: [
-          NavigationDestination(icon: const Icon(Icons.today), label: l10n.tabToday),
-          NavigationDestination(icon: const Icon(Icons.agriculture), label: l10n.tabMyFarm),
-          NavigationDestination(icon: const Icon(Icons.eco), label: l10n.tabCrops),
-          NavigationDestination(icon: const Icon(Icons.account_balance_wallet), label: l10n.tabMoney),
-          NavigationDestination(icon: const Icon(Icons.menu), label: l10n.tabMore),
+          NavigationDestination(
+              icon: const Icon(Icons.today), label: l10n.tabToday),
+          NavigationDestination(
+              icon: const Icon(Icons.agriculture), label: l10n.tabMyFarm),
+          NavigationDestination(
+              icon: const Icon(Icons.eco), label: l10n.tabCrops),
+          NavigationDestination(
+              icon: const Icon(Icons.account_balance_wallet),
+              label: l10n.tabMoney),
+          NavigationDestination(
+              icon: const Icon(Icons.menu), label: l10n.tabMore),
         ],
       ),
     );

@@ -88,7 +88,7 @@ class IrrigationService:
                 crop_name=crop_name,
                 growth_stage=growth_stage
             )
-            
+
             # Make the daily rules-based decision
             schedule_item = IrrigationEngine.evaluate_daily_need(
                 weather=weather_day,

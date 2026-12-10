@@ -20,17 +20,17 @@ class NotificationService:
         """
         if not slot_str:
             return time(8, 0), time(16, 0)
-        
+
         # Pattern: HH:MM AM/PM - HH:MM AM/PM
         match = re.search(r"(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm))\s*-\s*(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm))", slot_str)
         if not match:
             return time(8, 0), time(16, 0)
-        
+
         start_str, end_str = match.groups()
         try:
             start_str = re.sub(r"\s+", " ", start_str.upper().strip())
             end_str = re.sub(r"\s+", " ", end_str.upper().strip())
-            
+
             start_time = datetime.strptime(start_str, "%I:%M %p").time()
             end_time = datetime.strptime(end_str, "%I:%M %p").time()
             return start_time, end_time
@@ -72,7 +72,7 @@ class NotificationService:
             level = s.get("current_level_pct", 100)
             source_id = s.get("id", "default")
             source_name = s.get("source_name", "Water Source")
-            
+
             if level <= 20:
                 type_str = f"low_water_{source_id}"
                 if not NotificationStore.has_notification_been_sent(user_id, date_str, type_str):
@@ -86,7 +86,7 @@ class NotificationService:
                     else:
                         title = "⚠️ Water Level Warning"
                         message = f"⚠️ Warning: Your '{source_name}' water level is critically low ({level}%). Please plan your irrigation runs conservatively."
-                    
+
                     return NotificationStore.add_notification(
                         user_id=user_id,
                         title=title,

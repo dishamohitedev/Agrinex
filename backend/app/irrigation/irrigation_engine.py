@@ -22,17 +22,17 @@ class IrrigationEngine:
         """
         # 1. Calculate effective rainfall
         peff = RainfallCalculator.calculate_effective_rainfall(weather.precipitation)
-        
+
         # 2. Get crop water requirement (ETc)
         etc = pyfao_output.etc
-        
+
         # 3. Calculate gross irrigation requirement using system efficiency
         eta = IrrigationCalculator.get_system_efficiency(irrigation_method)
         gir = IrrigationCalculator.calculate_requirements(etc, peff, irrigation_method)
-        
+
         # 4. Resolve electricity slot (state-based rotating schedule lookup)
         electricity_slot = ElectricityOptimizer.get_electricity_slot(state, weather.date)
-        
+
         # 5. Calculate pump run time (assuming typical 5 HP motor)
         pump_details = ElectricityOptimizer.calculate_pump_runtime(
             farm_size=farm_size,
@@ -40,7 +40,7 @@ class IrrigationEngine:
             pump_hp=5.0
         )
         pump_run_time_str = pump_details["runtime_str"]
-        
+
         # 6. Generate decision and reason
         if etc <= 0.0:
             irrigate = False

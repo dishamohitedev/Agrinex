@@ -59,15 +59,20 @@ class _DiseaseNetworkScreenState extends State<DiseaseNetworkScreen> {
         },
       );
       if (!mounted) return;
-      final list = ((res['alerts'] as List?) ?? []).cast<Map<String, dynamic>>();
+      final list =
+          ((res['alerts'] as List?) ?? []).cast<Map<String, dynamic>>();
       setState(() => _alerts = list);
 
-      final highRisk = list.where((a) => (a['severity'] ?? '').toString().toLowerCase() == 'high').toList();
+      final highRisk = list
+          .where(
+              (a) => (a['severity'] ?? '').toString().toLowerCase() == 'high')
+          .toList();
       if (highRisk.isNotEmpty) {
         await LocalNotificationHelper.showNotification(
           id: 4001,
           title: 'Nearby Outbreak Alert: ${highRisk.first['disease_name']}',
-          body: '${highRisk.first['crop_name']} (${highRisk.first['distance_km']} km away)',
+          body:
+              '${highRisk.first['crop_name']} (${highRisk.first['distance_km']} km away)',
         );
       }
     } catch (e) {
@@ -93,28 +98,46 @@ class _DiseaseNetworkScreenState extends State<DiseaseNetworkScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(controller: cropCtrl, decoration: const InputDecoration(labelText: 'Crop Name')),
+                TextField(
+                    controller: cropCtrl,
+                    decoration: const InputDecoration(labelText: 'Crop Name')),
                 const SizedBox(height: 8),
-                TextField(controller: diseaseCtrl, decoration: const InputDecoration(labelText: 'Disease / Pest Name')),
+                TextField(
+                    controller: diseaseCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'Disease / Pest Name')),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: severity,
                   decoration: const InputDecoration(labelText: 'Severity'),
-                  items: const ['Low', 'Medium', 'High'].map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                  items: const ['Low', 'Medium', 'High']
+                      .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                      .toList(),
                   onChanged: (v) => setDialog(() => severity = v ?? 'Medium'),
                 ),
                 const SizedBox(height: 8),
-                TextField(controller: districtCtrl, decoration: const InputDecoration(labelText: 'District / Taluka')),
+                TextField(
+                    controller: districtCtrl,
+                    decoration:
+                        const InputDecoration(labelText: 'District / Taluka')),
                 const SizedBox(height: 8),
-                TextField(controller: notesCtrl, decoration: const InputDecoration(labelText: 'Observations / Notes')),
+                TextField(
+                    controller: notesCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'Observations / Notes')),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel')),
             ElevatedButton(
               onPressed: () async {
-                if (cropCtrl.text.trim().isEmpty || diseaseCtrl.text.trim().isEmpty) return;
+                if (cropCtrl.text.trim().isEmpty ||
+                    diseaseCtrl.text.trim().isEmpty) {
+                  return;
+                }
                 final api = context.read<ApiClient>();
                 Navigator.pop(ctx);
                 try {
@@ -157,7 +180,8 @@ class _DiseaseNetworkScreenState extends State<DiseaseNetworkScreen> {
             lng: double.tryParse(a['lng'].toString()) ?? _lng,
             color: _sevColor((a['severity'] ?? 'medium').toString()),
             radiusKm: double.tryParse((a['radius_km'] ?? 10).toString()) ?? 10,
-            distanceKm: double.tryParse((a['distance_km'] ?? 10).toString()) ?? 10,
+            distanceKm:
+                double.tryParse((a['distance_km'] ?? 10).toString()) ?? 10,
           ),
         )
         .toList();
@@ -190,7 +214,8 @@ class _DiseaseNetworkScreenState extends State<DiseaseNetworkScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Search Radius', style: TextStyle(fontWeight: FontWeight.w800)),
+                  const Text('Search Radius',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
                   Wrap(
                     spacing: 6,
                     children: [15.0, 25.0, 50.0, 100.0].map((r) {
@@ -207,13 +232,19 @@ class _DiseaseNetworkScreenState extends State<DiseaseNetworkScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              GeoRadarMap(centerLat: _lat, centerLng: _lng, pins: pins, radiusKm: _radiusKm),
+              GeoRadarMap(
+                  centerLat: _lat,
+                  centerLng: _lng,
+                  pins: pins,
+                  radiusKm: _radiusKm),
               const SizedBox(height: 14),
-              Text('Nearby Outbreaks (${_alerts.length})', style: Theme.of(context).textTheme.titleLarge),
+              Text('Nearby Outbreaks (${_alerts.length})',
+                  style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
               ..._alerts.map((a) {
                 final sev = (a['severity'] ?? 'Medium').toString();
-                final steps = ((a['preventive_steps'] as List?) ?? []).cast<dynamic>();
+                final steps =
+                    ((a['preventive_steps'] as List?) ?? []).cast<dynamic>();
                 final c = _sevColor(sev);
                 return Card(
                   child: Padding(
@@ -226,32 +257,50 @@ class _DiseaseNetworkScreenState extends State<DiseaseNetworkScreen> {
                             Expanded(
                               child: Text(
                                 '${a['disease_name']} • ${a['crop_name']}',
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.bottleGreen),
+                                style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.bottleGreen),
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(color: c.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(99)),
-                              child: Text(sev, style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 11)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                  color: c.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(99)),
+                              child: Text(sev,
+                                  style: TextStyle(
+                                      color: c,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 11)),
                             ),
                           ],
                         ),
                         const SizedBox(height: 4),
                         Text(
                           '${a['district']} • ${a['distance_km']} km away • ${a['report_count'] ?? 1} reports',
-                          style: const TextStyle(fontSize: 12, color: AppTheme.walnutBrown, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.walnutBrown,
+                              fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 6),
                         Text((a['message'] ?? '').toString()),
                         if (steps.isNotEmpty) ...[
                           const SizedBox(height: 8),
-                          const Text('Preventive Steps:', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
-                          ...steps.map((s) => Text('• $s', style: const TextStyle(fontSize: 12.5))),
+                          const Text('Preventive Steps:',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w800, fontSize: 12.5)),
+                          ...steps.map((s) => Text('• $s',
+                              style: const TextStyle(fontSize: 12.5))),
                         ],
                         Align(
                           alignment: Alignment.centerRight,
                           child: TextButton.icon(
-                            onPressed: () => _tts.speak('${a['disease_name']} on ${a['crop_name']}. ${a['message']}', languageCode: lang),
+                            onPressed: () => _tts.speak(
+                                '${a['disease_name']} on ${a['crop_name']}. ${a['message']}',
+                                languageCode: lang),
                             icon: const Icon(Icons.volume_up, size: 17),
                             label: const Text('Listen'),
                           ),

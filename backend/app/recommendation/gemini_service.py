@@ -21,7 +21,7 @@ class GeminiService:
         Falls back to a clean programmatic local explanation if the API key is missing or calls fail.
         """
         api_key = settings.GEMINI_API_KEY
-        
+
         # If API key is missing, fall back immediately to programmatic generator
         if not api_key:
             logger.info("GEMINI_API_KEY is not configured. Using programmatic local fallback.")
@@ -92,7 +92,7 @@ class GeminiService:
                 "x-goog-api-key": api_key.strip()
             }
             response = httpx.post(self.api_url, json=payload, headers=headers, timeout=15.0)
-            
+
             if response.status_code == 200:
                 resp_json = response.json()
                 candidates = resp_json.get("candidates", [])
@@ -111,7 +111,7 @@ class GeminiService:
     def _generate_local_fallback(self, recommendations: List[ScoredCrop], context: RecommendationContext) -> str:
         """Generates a structured programmatic fallback text explaining the top crops."""
         lang = context.profile.language.strip().lower()
-        
+
         # Simple bilingual localized dictionary for fallback structures
         if lang in ["hindi", "hi"]:
             intro = f"नमस्ते {context.profile.full_name}, आपके खेत (मिट्टी: {context.profile.soil_type}, सिंचाई: {context.profile.irrigation}) के लिए हमारे कृषि निर्णय इंजन द्वारा शीर्ष 5 फसलें चुनी गई हैं:\n\n"
@@ -121,7 +121,7 @@ class GeminiService:
                 "- **कारण**: यह फसल इस मौसम ({season}) के लिए बिल्कुल उपयुक्त है। पानी की आवश्यकता ({water_req}) आपकी सिंचाई पद्धति से मेल खाती है और यह {soil} मिट्टी के अनुकूल है।\n"
             )
             tip = "\n**सामयिक कृषि सलाह**: वर्तमान सीजन में उचित जल निकासी बनाए रखें और स्थानीय मंडी दरों की निगरानी करते रहें।"
-            
+
         elif lang in ["marathi", "mr"]:
             intro = f"नमस्कार {context.profile.full_name}, तुमच्या शेतासाठी (माती: {context.profile.soil_type}, सिंचन: {context.profile.irrigation}) आमच्या निर्णय प्रणालीद्वारे निवडलेल्या सर्वोच्च ५ पिके खालीलप्रमाणे आहेत:\n\n"
             crop_template = (
@@ -130,7 +130,7 @@ class GeminiService:
                 "- **कारण**: हे पीक या हंगामासाठी ({season}) उत्तम आहे. तुमच्या {soil} मातीमध्ये आणि उपलब्ध सिंचन पद्धतीमध्ये हे पीक चांगल्या प्रकारे वाढू शकते.\n"
             )
             tip = "\n**हंगामी सल्ला**: पिकांची लागवड योग्य अंतरावर करा आणि खतांचा वेळेवर वापर करा."
-            
+
         else:  # Default to English
             intro = f"Hello {context.profile.full_name},\n\nBased on your farm details (Soil: {context.profile.soil_type}, Irrigation: {context.profile.irrigation}) and current weather forecast, here are the Top 5 recommended crops:\n\n"
             crop_template = (
@@ -152,7 +152,7 @@ class GeminiService:
                 water_req=rec.crop.water_requirement,
                 irrigation=context.profile.irrigation
             ))
-            
+
         lines.append(tip)
         return "\n".join(lines)
 
@@ -235,7 +235,7 @@ class GeminiService:
     def _generate_irrigation_local_fallback(self, schedule: Any, profile: Any, crop_name: str, growth_stage: str) -> str:
         """Generates a structured programmatic fallback text explaining the irrigation schedule."""
         lang = profile.language.strip().lower()
-        
+
         # Simple bilingual localized dictionary for fallback structures
         if lang in ["marathi", "mr"]:
             intro = f"नमस्कार {profile.full_name},\n\nतुमच्या शेतातील {crop_name} पिकासाठी ({growth_stage} अवस्था, {profile.soil_type} माती) पुढील ७ दिवसांचे सिंचन नियोजन खालीलप्रमाणे सुचवले आहे:\n\n"
@@ -251,6 +251,6 @@ class GeminiService:
                 lines.append(f"- **दिनांक {item.date}**: {action} | प्रमाण: {item.water_mm:.1f} मि.मी. (कारण: {item.reason})")
             else:
                 lines.append(f"- **Date {item.date}**: {'Irrigate' if item.irrigate else 'Skip'} | Amount: {item.water_mm:.1f} mm (Reason: {item.reason})")
-                
+
         lines.append(tip)
         return "\n".join(lines)

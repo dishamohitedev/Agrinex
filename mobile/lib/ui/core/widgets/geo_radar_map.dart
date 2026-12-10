@@ -59,7 +59,8 @@ class _GeoRadarMapState extends State<GeoRadarMap> {
           decoration: BoxDecoration(
             color: AppTheme.boneLight,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppTheme.walnutBrown.withValues(alpha: 0.16)),
+            border:
+                Border.all(color: AppTheme.walnutBrown.withValues(alpha: 0.16)),
           ),
           clipBehavior: Clip.antiAlias,
           child: LayoutBuilder(
@@ -91,14 +92,18 @@ class _GeoRadarMapState extends State<GeoRadarMap> {
                       decoration: BoxDecoration(
                         color: AppTheme.bottleGreen,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppTheme.pureWhite, width: 2.5),
+                        border:
+                            Border.all(color: AppTheme.pureWhite, width: 2.5),
                       ),
-                      child: const Icon(Icons.agriculture, size: 17, color: AppTheme.pureWhite),
+                      child: const Icon(Icons.agriculture,
+                          size: 17, color: AppTheme.pureWhite),
                     ),
                   ),
                   ...widget.pins.map((pin) {
-                    final dx = ((pin.lng - widget.centerLng) / maxSpanDeg) * (w * 0.42);
-                    final dy = -((pin.lat - widget.centerLat) / maxSpanDeg) * (h * 0.42);
+                    final dx = ((pin.lng - widget.centerLng) / maxSpanDeg) *
+                        (w * 0.42);
+                    final dy = -((pin.lat - widget.centerLat) / maxSpanDeg) *
+                        (h * 0.42);
                     final px = (cx + dx).clamp(18.0, w - 18.0);
                     final py = (cy + dy).clamp(18.0, h - 18.0);
                     final isSelected = _selected?.id == pin.id;
@@ -117,7 +122,9 @@ class _GeoRadarMapState extends State<GeoRadarMap> {
                             color: pin.color,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: isSelected ? AppTheme.bottleGreen : AppTheme.pureWhite,
+                              color: isSelected
+                                  ? AppTheme.bottleGreen
+                                  : AppTheme.pureWhite,
                               width: isSelected ? 3 : 2,
                             ),
                             boxShadow: [
@@ -127,7 +134,8 @@ class _GeoRadarMapState extends State<GeoRadarMap> {
                               ),
                             ],
                           ),
-                          child: const Icon(Icons.place, size: 16, color: AppTheme.pureWhite),
+                          child: const Icon(Icons.place,
+                              size: 16, color: AppTheme.pureWhite),
                         ),
                       ),
                     );
@@ -136,14 +144,16 @@ class _GeoRadarMapState extends State<GeoRadarMap> {
                     right: 10,
                     bottom: 8,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: AppTheme.pureWhite.withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(99),
                       ),
                       child: Text(
                         '${widget.radiusKm.toInt()} km radius',
-                        style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800),
+                        style: const TextStyle(
+                            fontSize: 10.5, fontWeight: FontWeight.w800),
                       ),
                     ),
                   ),
@@ -159,7 +169,8 @@ class _GeoRadarMapState extends State<GeoRadarMap> {
             decoration: BoxDecoration(
               color: _selected!.color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _selected!.color.withValues(alpha: 0.3)),
+              border:
+                  Border.all(color: _selected!.color.withValues(alpha: 0.3)),
             ),
             child: Row(
               children: [
@@ -168,7 +179,8 @@ class _GeoRadarMapState extends State<GeoRadarMap> {
                 Expanded(
                   child: Text(
                     '${_selected!.label} • ${_selected!.distanceKm} km away\n${_selected!.subtitle}',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],

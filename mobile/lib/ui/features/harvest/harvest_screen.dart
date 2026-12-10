@@ -64,7 +64,8 @@ class _HarvestScreenState extends State<HarvestScreen> {
     } catch (_) {}
 
     try {
-      final hist = await syncRepo.fetchListWithCache('harvest_history', '/harvest/history');
+      final hist = await syncRepo.fetchListWithCache(
+          'harvest_history', '/harvest/history');
       if (mounted) {
         setState(() {
           _history = hist.cast<Map<String, dynamic>>();
@@ -78,7 +79,8 @@ class _HarvestScreenState extends State<HarvestScreen> {
   }
 
   Future<void> _pickPhoto(ImageSource source) async {
-    final picked = await ImagePicker().pickImage(source: source, imageQuality: 80, maxWidth: 1400);
+    final picked = await ImagePicker()
+        .pickImage(source: source, imageQuality: 80, maxWidth: 1400);
     if (picked != null && mounted) {
       setState(() => _imagePath = picked.path);
     }
@@ -94,11 +96,13 @@ class _HarvestScreenState extends State<HarvestScreen> {
       if (_selectedFarmId != null) 'farm_id': _selectedFarmId!,
       'crop_name': _cropCtrl.text.trim(),
       'area_acres': _areaCtrl.text.trim(),
-      if (_sowingCtrl.text.trim().isNotEmpty) 'sowing_date': _sowingCtrl.text.trim(),
+      if (_sowingCtrl.text.trim().isNotEmpty)
+        'sowing_date': _sowingCtrl.text.trim(),
     };
     try {
       final res = _imagePath != null
-          ? await api.uploadMultipart('/harvest/predict', fileField: 'image', filePath: _imagePath!, fields: fields)
+          ? await api.uploadMultipart('/harvest/predict',
+              fileField: 'image', filePath: _imagePath!, fields: fields)
           : await api.postForm('/harvest/predict', fields: fields);
       if (!mounted) return;
       if (res is Map<String, dynamic>) {
@@ -136,19 +140,26 @@ class _HarvestScreenState extends State<HarvestScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('Crop Snapshot & Profile Details', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  const Text('Crop Snapshot & Profile Details',
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
-                        child: TextField(controller: _cropCtrl, decoration: const InputDecoration(labelText: 'Crop Name')),
+                        child: TextField(
+                            controller: _cropCtrl,
+                            decoration:
+                                const InputDecoration(labelText: 'Crop Name')),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
                           controller: _areaCtrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: const InputDecoration(labelText: 'Area (acres)'),
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration:
+                              const InputDecoration(labelText: 'Area (acres)'),
                         ),
                       ),
                     ],
@@ -156,7 +167,8 @@ class _HarvestScreenState extends State<HarvestScreen> {
                   const SizedBox(height: 10),
                   TextField(
                     controller: _sowingCtrl,
-                    decoration: const InputDecoration(labelText: 'Sowing Date (YYYY-MM-DD, optional)'),
+                    decoration: const InputDecoration(
+                        labelText: 'Sowing Date (YYYY-MM-DD, optional)'),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -182,20 +194,29 @@ class _HarvestScreenState extends State<HarvestScreen> {
                     const SizedBox(height: 10),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.file(File(_imagePath!), height: 140, fit: BoxFit.cover),
+                      child: Image.file(File(_imagePath!),
+                          height: 140, fit: BoxFit.cover),
                     ),
                   ],
                   if (_error != null) ...[
                     const SizedBox(height: 8),
-                    Text(_error!, style: const TextStyle(color: AppTheme.vermilion, fontSize: 12)),
+                    Text(_error!,
+                        style: const TextStyle(
+                            color: AppTheme.vermilion, fontSize: 12)),
                   ],
                   const SizedBox(height: 12),
                   ElevatedButton.icon(
                     onPressed: _predicting ? null : _predict,
                     icon: _predicting
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.pureWhite))
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: AppTheme.pureWhite))
                         : const Icon(Icons.auto_graph),
-                    label: Text(_predicting ? 'Analyzing Readiness...' : 'Predict Harvest & Yield'),
+                    label: Text(_predicting
+                        ? 'Analyzing Readiness...'
+                        : 'Predict Harvest & Yield'),
                   ),
                 ],
               ),
@@ -217,7 +238,10 @@ class _HarvestScreenState extends State<HarvestScreen> {
                           backgroundColor: AppTheme.emerald,
                           child: Text(
                             '${latest['readiness_percent']}%',
-                            style: const TextStyle(color: AppTheme.pureWhite, fontWeight: FontWeight.w900, fontSize: 16),
+                            style: const TextStyle(
+                                color: AppTheme.pureWhite,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 16),
                           ),
                         ),
                         const SizedBox(width: 14),
@@ -227,7 +251,10 @@ class _HarvestScreenState extends State<HarvestScreen> {
                             children: [
                               Text(
                                 '${latest['crop_name']} • ${latest['maturity_stage'] ?? 'Ready Check'}',
-                                style: const TextStyle(color: AppTheme.pureWhite, fontSize: 16, fontWeight: FontWeight.w800),
+                                style: const TextStyle(
+                                    color: AppTheme.pureWhite,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800),
                               ),
                               Text(
                                 'Harvest by ${latest['expected_harvest_date']} (${latest['days_to_harvest']} days)',
@@ -244,12 +271,19 @@ class _HarvestScreenState extends State<HarvestScreen> {
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(12)),
+                            decoration: BoxDecoration(
+                                color: Colors.white12,
+                                borderRadius: BorderRadius.circular(12)),
                             child: Column(
                               children: [
-                                const Text('Est. Quantity', style: TextStyle(color: AppTheme.bone, fontSize: 11)),
+                                const Text('Est. Quantity',
+                                    style: TextStyle(
+                                        color: AppTheme.bone, fontSize: 11)),
                                 Text('${latest['estimated_quantity_qtl']} qtl',
-                                    style: const TextStyle(color: AppTheme.pureWhite, fontSize: 18, fontWeight: FontWeight.w900)),
+                                    style: const TextStyle(
+                                        color: AppTheme.pureWhite,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w900)),
                               ],
                             ),
                           ),
@@ -258,12 +292,20 @@ class _HarvestScreenState extends State<HarvestScreen> {
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(12)),
+                            decoration: BoxDecoration(
+                                color: Colors.white12,
+                                borderRadius: BorderRadius.circular(12)),
                             child: Column(
                               children: [
-                                const Text('Yield / Acre', style: TextStyle(color: AppTheme.bone, fontSize: 11)),
-                                Text('${latest['estimated_yield_qtl_per_acre']} qtl',
-                                    style: const TextStyle(color: AppTheme.pureWhite, fontSize: 18, fontWeight: FontWeight.w900)),
+                                const Text('Yield / Acre',
+                                    style: TextStyle(
+                                        color: AppTheme.bone, fontSize: 11)),
+                                Text(
+                                    '${latest['estimated_yield_qtl_per_acre']} qtl',
+                                    style: const TextStyle(
+                                        color: AppTheme.pureWhite,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w900)),
                               ],
                             ),
                           ),
@@ -271,7 +313,9 @@ class _HarvestScreenState extends State<HarvestScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text((latest['quality_notes'] ?? '').toString(), style: const TextStyle(color: AppTheme.bone, fontSize: 12.5)),
+                    Text((latest['quality_notes'] ?? '').toString(),
+                        style: const TextStyle(
+                            color: AppTheme.bone, fontSize: 12.5)),
                     const SizedBox(height: 12),
                     Row(
                       children: [
@@ -282,7 +326,8 @@ class _HarvestScreenState extends State<HarvestScreen> {
                               foregroundColor: AppTheme.bottleGreen,
                               side: const BorderSide(color: AppTheme.bone),
                             ),
-                            onPressed: () => context.push('/storage?yield=$yieldQtl&crop=${Uri.encodeComponent(cropName)}'),
+                            onPressed: () => context.push(
+                                '/storage?yield=$yieldQtl&crop=${Uri.encodeComponent(cropName)}'),
                             icon: const Icon(Icons.warehouse, size: 17),
                             label: const Text('Find Storage'),
                           ),
@@ -290,7 +335,8 @@ class _HarvestScreenState extends State<HarvestScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: ElevatedButton.icon(
-                            onPressed: () => context.push('/selling?yield=$yieldQtl&crop=${Uri.encodeComponent(cropName)}'),
+                            onPressed: () => context.push(
+                                '/selling?yield=$yieldQtl&crop=${Uri.encodeComponent(cropName)}'),
                             icon: const Icon(Icons.storefront, size: 17),
                             label: const Text('Smart Sell'),
                           ),
@@ -303,21 +349,36 @@ class _HarvestScreenState extends State<HarvestScreen> {
             ),
           ],
           const SizedBox(height: 14),
-          Text('Prediction History', style: Theme.of(context).textTheme.titleLarge),
+          Text('Prediction History',
+              style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           if (_loadingHistory)
-            const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
+            const Center(
+                child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: CircularProgressIndicator()))
           else if (_history.isEmpty)
-            const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('No predictions yet. Run your first check above.')))
+            const Card(
+                child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text(
+                        'No predictions yet. Run your first check above.')))
           else
             ..._history.map((h) => Card(
                   child: ListTile(
                     leading: CircleAvatar(
                       backgroundColor: AppTheme.emerald.withValues(alpha: 0.14),
-                      child: Text('${h['readiness_percent']}%', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: AppTheme.emerald)),
+                      child: Text('${h['readiness_percent']}%',
+                          style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              color: AppTheme.emerald)),
                     ),
-                    title: Text('${h['crop_name']} • ${h['estimated_quantity_qtl']} qtl', style: const TextStyle(fontWeight: FontWeight.w800)),
-                    subtitle: Text('Expected: ${h['expected_harvest_date']} • ${h['area_acres']} acres'),
+                    title: Text(
+                        '${h['crop_name']} • ${h['estimated_quantity_qtl']} qtl',
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: Text(
+                        'Expected: ${h['expected_harvest_date']} • ${h['area_acres']} acres'),
                   ),
                 )),
         ],

@@ -10,7 +10,8 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with TickerProviderStateMixin {
   late final AnimationController _introController;
   late final AnimationController _pulseController;
 
@@ -47,7 +48,8 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       ),
     );
 
-    _textSlide = Tween<Offset>(begin: const Offset(0, 0.25), end: Offset.zero).animate(
+    _textSlide =
+        Tween<Offset>(begin: const Offset(0, 0.25), end: Offset.zero).animate(
       CurvedAnimation(
         parent: _introController,
         curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic),
@@ -85,7 +87,11 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
         height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [AppTheme.bottleGreen, AppTheme.emerald, AppTheme.bottleGreen],
+            colors: [
+              AppTheme.bottleGreen,
+              AppTheme.emerald,
+              AppTheme.bottleGreen
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -109,10 +115,12 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(34),
                             border: Border.all(
-                              color: AppTheme.tangerine.withValues(alpha: _pulseOpacity.value),
+                              color: AppTheme.tangerine
+                                  .withValues(alpha: _pulseOpacity.value),
                               width: 3,
                             ),
-                            color: AppTheme.pureWhite.withValues(alpha: _pulseOpacity.value * 0.35),
+                            color: AppTheme.pureWhite
+                                .withValues(alpha: _pulseOpacity.value * 0.35),
                           ),
                         ),
                       );
@@ -187,8 +195,10 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                       borderRadius: BorderRadius.circular(99),
                       child: LinearProgressIndicator(
                         minHeight: 4,
-                        backgroundColor: AppTheme.pureWhite.withValues(alpha: 0.16),
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.tangerine),
+                        backgroundColor:
+                            AppTheme.pureWhite.withValues(alpha: 0.16),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppTheme.tangerine),
                       ),
                     ),
                   ),

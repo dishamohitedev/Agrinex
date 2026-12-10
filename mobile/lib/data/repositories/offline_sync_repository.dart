@@ -64,7 +64,8 @@ class OfflineSyncRepository extends ChangeNotifier {
     Map<String, String>? query,
   }) async {
     try {
-      final res = await _api.get(endpoint, query: query) as Map<String, dynamic>;
+      final res =
+          await _api.get(endpoint, query: query) as Map<String, dynamic>;
       await _db.putCache(cacheKey, res);
       if (!_isOnline) {
         _isOnline = true;
@@ -174,7 +175,8 @@ class OfflineSyncRepository extends ChangeNotifier {
 
         for (final row in unsyncedFinance) {
           final type = row['record_type'] as String;
-          final payload = jsonDecode(row['payload_json'] as String) as Map<String, dynamic>;
+          final payload =
+              jsonDecode(row['payload_json'] as String) as Map<String, dynamic>;
           syncedIds.add(row['id'] as String);
           switch (type) {
             case 'expense':
@@ -200,7 +202,9 @@ class OfflineSyncRepository extends ChangeNotifier {
       final pendingScans = await _db.getPendingCropScans();
       for (final scan in pendingScans) {
         final scanId = scan['id'] as String;
-        final paths = (jsonDecode(scan['image_paths_json'] as String) as List<dynamic>).cast<String>();
+        final paths =
+            (jsonDecode(scan['image_paths_json'] as String) as List<dynamic>)
+                .cast<String>();
         if (paths.isEmpty) {
           await _db.deleteCropScan(scanId);
           continue;
@@ -212,7 +216,8 @@ class OfflineSyncRepository extends ChangeNotifier {
             filePath: paths.first,
             extraFilePaths: paths.skip(1).toList(),
             fields: {
-              if (scan['farm_id'] != null) 'farm_id': scan['farm_id'].toString(),
+              if (scan['farm_id'] != null)
+                'farm_id': scan['farm_id'].toString(),
               'crop_name': scan['crop_name'].toString(),
             },
           ) as Map<String, dynamic>;

@@ -67,7 +67,8 @@ class LocalDatabase {
 
   Future<dynamic> getCache(String key) async {
     final db = await database;
-    final rows = await db.query('kv_cache', where: 'cache_key = ?', whereArgs: [key], limit: 1);
+    final rows = await db.query('kv_cache',
+        where: 'cache_key = ?', whereArgs: [key], limit: 1);
     if (rows.isEmpty) return null;
     return jsonDecode(rows.first['payload_json'] as String);
   }
@@ -85,14 +86,17 @@ class LocalDatabase {
         'id': id,
         'record_type': recordType,
         'payload_json': jsonEncode(payload),
-        'updated_at': (payload['updated_at'] ?? DateTime.now().toUtc().toIso8601String()).toString(),
+        'updated_at':
+            (payload['updated_at'] ?? DateTime.now().toUtc().toIso8601String())
+                .toString(),
         'synced': synced ? 1 : 0,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 
-  Future<List<Map<String, dynamic>>> getFinanceRecords(String recordType) async {
+  Future<List<Map<String, dynamic>>> getFinanceRecords(
+      String recordType) async {
     final db = await database;
     final rows = await db.query(
       'offline_finance',
@@ -101,7 +105,8 @@ class LocalDatabase {
       orderBy: 'updated_at DESC',
     );
     return rows.map((r) {
-      final decoded = jsonDecode(r['payload_json'] as String) as Map<String, dynamic>;
+      final decoded =
+          jsonDecode(r['payload_json'] as String) as Map<String, dynamic>;
       decoded['_synced'] = (r['synced'] as int) == 1;
       return decoded;
     }).toList();
@@ -117,7 +122,8 @@ class LocalDatabase {
     final db = await database;
     final batch = db.batch();
     for (final id in ids) {
-      batch.update('offline_finance', {'synced': 1}, where: 'id = ?', whereArgs: [id]);
+      batch.update('offline_finance', {'synced': 1},
+          where: 'id = ?', whereArgs: [id]);
     }
     await batch.commit(noResult: true);
   }
@@ -145,10 +151,12 @@ class LocalDatabase {
 
   Future<List<Map<String, dynamic>>> getPendingCropScans() async {
     final db = await database;
-    return db.query('offline_crop_scans', where: 'synced = 0', orderBy: 'created_at ASC');
+    return db.query('offline_crop_scans',
+        where: 'synced = 0', orderBy: 'created_at ASC');
   }
 
-  Future<void> markCropScanCompleted(String id, Map<String, dynamic> result) async {
+  Future<void> markCropScanCompleted(
+      String id, Map<String, dynamic> result) async {
     final db = await database;
     await db.update(
       'offline_crop_scans',
@@ -172,11 +180,13 @@ class LocalDatabase {
   Future<int> getPendingSyncCount() async {
     final db = await database;
     final f = Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM offline_finance WHERE synced = 0'),
+          await db.rawQuery(
+              'SELECT COUNT(*) FROM offline_finance WHERE synced = 0'),
         ) ??
         0;
     final s = Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM offline_crop_scans WHERE synced = 0'),
+          await db.rawQuery(
+              'SELECT COUNT(*) FROM offline_crop_scans WHERE synced = 0'),
         ) ??
         0;
     return f + s;

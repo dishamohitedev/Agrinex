@@ -38,7 +38,7 @@ class ReminderStore:
             except Exception as e:
                 print(f"[ReminderStore] DB Error in get_reminder: {e}")
                 # Fallback if DB is not configured or query fails during local run
-                
+
         store = cls._read_store()
         user_data = store.get(user_id, {})
         return user_data.get(date_str)
@@ -58,7 +58,7 @@ class ReminderStore:
                     db_updates.pop("id", None)
                     db_updates.pop("user_id", None)
                     db_updates.pop("date", None)
-                    
+
                     res = admin_supabase.table("irrigation_reminders").update(db_updates).eq("user_id", user_id).eq("date", date_str).execute()
                     if res.data:
                         return res.data[0]
@@ -88,7 +88,7 @@ class ReminderStore:
         store = cls._read_store()
         if user_id not in store:
             store[user_id] = {}
-        
+
         current = store[user_id].get(date_str, {
             "date": date_str,
             "status": "pending",  # pending, watering, completed, skipped
@@ -101,10 +101,10 @@ class ReminderStore:
             "error": False,
             "updated_at": None
         })
-        
+
         current.update(updates)
         current["updated_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        
+
         store[user_id][date_str] = current
         cls._write_store(store)
         return current

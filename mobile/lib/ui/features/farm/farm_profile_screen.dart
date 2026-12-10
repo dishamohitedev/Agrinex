@@ -34,7 +34,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
     _load();
   }
 
-  Future<void> _restoreLocalStateForFarms(OfflineSyncRepository syncRepo) async {
+  Future<void> _restoreLocalStateForFarms(
+      OfflineSyncRepository syncRepo) async {
     for (final farm in _farms) {
       final farmId = farm['id'].toString();
       final farmName = (farm['name'] ?? 'Farm').toString();
@@ -49,7 +50,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
 
       Map<String, dynamic>? fetched;
       try {
-        fetched = await syncRepo.fetchWithCache('soil_$farmId', '/farms/$farmId/soil');
+        fetched = await syncRepo.fetchWithCache(
+            'soil_$farmId', '/farms/$farmId/soil');
       } catch (_) {}
 
       final cachedByName = await SoilReportStore.getSoilCacheByName(farmName);
@@ -166,7 +168,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
         setModalState(() {
           soilReportPath = null;
           extractedFromReport = null;
-          modalError = 'AI could not verify this file. Please upload a valid soil report image or PDF.';
+          modalError =
+              'AI could not verify this file. Please upload a valid soil report image or PDF.';
         });
       } finally {
         if (modalCtx.mounted) {
@@ -180,23 +183,29 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+          padding: EdgeInsets.fromLTRB(
+              20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Add Farm Plot', style: Theme.of(ctx).textTheme.titleLarge),
+                Text('Add Farm Plot',
+                    style: Theme.of(ctx).textTheme.titleLarge),
                 const SizedBox(height: 12),
-                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Plot Name')),
+                TextField(
+                    controller: nameCtrl,
+                    decoration: const InputDecoration(labelText: 'Plot Name')),
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       child: TextField(
                         controller: areaCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: const InputDecoration(labelText: 'Farm Area'),
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
+                        decoration:
+                            const InputDecoration(labelText: 'Farm Area'),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -205,9 +214,11 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         initialValue: unit,
                         decoration: const InputDecoration(labelText: 'Unit'),
                         items: const ['acre', 'hectare', 'bigha', 'guntha']
-                            .map((u) => DropdownMenuItem(value: u, child: Text(u)))
+                            .map((u) =>
+                                DropdownMenuItem(value: u, child: Text(u)))
                             .toList(),
-                        onChanged: (v) => setModalState(() => unit = v ?? 'acre'),
+                        onChanged: (v) =>
+                            setModalState(() => unit = v ?? 'acre'),
                       ),
                     ),
                   ],
@@ -215,7 +226,10 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                 const SizedBox(height: 14),
                 const Text(
                   'Location Method',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppTheme.walnutBrown),
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.walnutBrown),
                 ),
                 const SizedBox(height: 6),
                 Row(
@@ -231,7 +245,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: ChoiceChip(
-                        avatar: const Icon(Icons.edit_location_alt_outlined, size: 16),
+                        avatar: const Icon(Icons.edit_location_alt_outlined,
+                            size: 16),
                         label: const Text('Enter Manually'),
                         selected: !useGps,
                         onSelected: (_) => setModalState(() => useGps = false),
@@ -250,23 +265,36 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                               modalError = null;
                             });
                             try {
-                              final loc = await LocationHelper.detectCurrentLocation();
+                              final loc =
+                                  await LocationHelper.detectCurrentLocation();
                               setModalState(() {
                                 lat = loc.latitude;
                                 lng = loc.longitude;
-                                if (loc.state.isNotEmpty) stateCtrl.text = loc.state;
-                                if (loc.district.isNotEmpty) districtCtrl.text = loc.district;
-                                if (loc.taluka.isNotEmpty) talukaCtrl.text = loc.taluka;
-                                if (loc.village.isNotEmpty) villageCtrl.text = loc.village;
+                                if (loc.state.isNotEmpty) {
+                                  stateCtrl.text = loc.state;
+                                }
+                                if (loc.district.isNotEmpty) {
+                                  districtCtrl.text = loc.district;
+                                }
+                                if (loc.taluka.isNotEmpty) {
+                                  talukaCtrl.text = loc.taluka;
+                                }
+                                if (loc.village.isNotEmpty) {
+                                  villageCtrl.text = loc.village;
+                                }
                               });
                             } catch (e) {
-                              setModalState(() => modalError = e.toString().replaceFirst('Exception: ', ''));
+                              setModalState(() => modalError =
+                                  e.toString().replaceFirst('Exception: ', ''));
                             } finally {
                               setModalState(() => detectingGps = false);
                             }
                           },
                     icon: detectingGps
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.gps_fixed),
                     label: Text(
                       detectingGps
@@ -280,17 +308,33 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Expanded(child: TextField(controller: stateCtrl, decoration: const InputDecoration(labelText: 'State'))),
+                    Expanded(
+                        child: TextField(
+                            controller: stateCtrl,
+                            decoration:
+                                const InputDecoration(labelText: 'State'))),
                     const SizedBox(width: 10),
-                    Expanded(child: TextField(controller: districtCtrl, decoration: const InputDecoration(labelText: 'District'))),
+                    Expanded(
+                        child: TextField(
+                            controller: districtCtrl,
+                            decoration:
+                                const InputDecoration(labelText: 'District'))),
                   ],
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Expanded(child: TextField(controller: talukaCtrl, decoration: const InputDecoration(labelText: 'Taluka'))),
+                    Expanded(
+                        child: TextField(
+                            controller: talukaCtrl,
+                            decoration:
+                                const InputDecoration(labelText: 'Taluka'))),
                     const SizedBox(width: 10),
-                    Expanded(child: TextField(controller: villageCtrl, decoration: const InputDecoration(labelText: 'Village'))),
+                    Expanded(
+                        child: TextField(
+                            controller: villageCtrl,
+                            decoration:
+                                const InputDecoration(labelText: 'Village'))),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -299,22 +343,34 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: waterSource,
-                        decoration: const InputDecoration(labelText: 'Water Source'),
-                        items: const ['Borewell', 'Open Well', 'Canal', 'Farm Pond', 'Rain-fed']
-                            .map((w) => DropdownMenuItem(value: w, child: Text(w)))
+                        decoration:
+                            const InputDecoration(labelText: 'Water Source'),
+                        items: const [
+                          'Borewell',
+                          'Open Well',
+                          'Canal',
+                          'Farm Pond',
+                          'Rain-fed'
+                        ]
+                            .map((w) =>
+                                DropdownMenuItem(value: w, child: Text(w)))
                             .toList(),
-                        onChanged: (v) => setModalState(() => waterSource = v ?? 'Borewell'),
+                        onChanged: (v) =>
+                            setModalState(() => waterSource = v ?? 'Borewell'),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: irrMethod,
-                        decoration: const InputDecoration(labelText: 'Irrigation'),
+                        decoration:
+                            const InputDecoration(labelText: 'Irrigation'),
                         items: const ['Drip', 'Sprinkler', 'Flood', 'Rain-fed']
-                            .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                            .map((m) =>
+                                DropdownMenuItem(value: m, child: Text(m)))
                             .toList(),
-                        onChanged: (v) => setModalState(() => irrMethod = v ?? 'Drip'),
+                        onChanged: (v) =>
+                            setModalState(() => irrMethod = v ?? 'Drip'),
                       ),
                     ),
                   ],
@@ -322,7 +378,10 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                 const SizedBox(height: 14),
                 const Text(
                   'Do you have a Soil Report?',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppTheme.walnutBrown),
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.walnutBrown),
                 ),
                 const SizedBox(height: 6),
                 Row(
@@ -332,7 +391,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         avatar: const Icon(Icons.upload_file, size: 16),
                         label: const Text('Yes, Upload'),
                         selected: hasSoilReport,
-                        onSelected: (_) => setModalState(() => hasSoilReport = true),
+                        onSelected: (_) =>
+                            setModalState(() => hasSoilReport = true),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -341,7 +401,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         avatar: const Icon(Icons.edit_note, size: 16),
                         label: const Text('No, Enter Manually'),
                         selected: !hasSoilReport,
-                        onSelected: (_) => setModalState(() => hasSoilReport = false),
+                        onSelected: (_) =>
+                            setModalState(() => hasSoilReport = false),
                       ),
                     ),
                   ],
@@ -354,9 +415,11 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         child: OutlinedButton.icon(
                           onPressed: validatingReport
                               ? null
-                              : () => pickReportFile(ctx, setModalState, ReportPickSource.camera),
+                              : () => pickReportFile(
+                                  ctx, setModalState, ReportPickSource.camera),
                           icon: const Icon(Icons.photo_camera, size: 17),
-                          label: const Text('Camera', overflow: TextOverflow.ellipsis),
+                          label: const Text('Camera',
+                              overflow: TextOverflow.ellipsis),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -364,9 +427,11 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         child: OutlinedButton.icon(
                           onPressed: validatingReport
                               ? null
-                              : () => pickReportFile(ctx, setModalState, ReportPickSource.gallery),
+                              : () => pickReportFile(
+                                  ctx, setModalState, ReportPickSource.gallery),
                           icon: const Icon(Icons.photo_library, size: 17),
-                          label: const Text('Gallery', overflow: TextOverflow.ellipsis),
+                          label: const Text('Gallery',
+                              overflow: TextOverflow.ellipsis),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -374,9 +439,11 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         child: OutlinedButton.icon(
                           onPressed: validatingReport
                               ? null
-                              : () => pickReportFile(ctx, setModalState, ReportPickSource.pdf),
+                              : () => pickReportFile(
+                                  ctx, setModalState, ReportPickSource.pdf),
                           icon: const Icon(Icons.picture_as_pdf, size: 17),
-                          label: const Text('PDF', overflow: TextOverflow.ellipsis),
+                          label: const Text('PDF',
+                              overflow: TextOverflow.ellipsis),
                         ),
                       ),
                     ],
@@ -385,18 +452,23 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                     const SizedBox(height: 8),
                     const Row(
                       children: [
-                        SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+                        SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2)),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Analyzing & verifying soil report with AI...',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],
                     ),
                   ],
-                  if (soilReportPath != null && File(soilReportPath!).existsSync()) ...[
+                  if (soilReportPath != null &&
+                      File(soilReportPath!).existsSync()) ...[
                     const SizedBox(height: 8),
                     ReportPreviewTile(
                       filePath: soilReportPath!,
@@ -408,21 +480,32 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         extractedFromReport = null;
                       }),
                     ),
-                    if (extractedFromReport != null) SoilAnalysisSection(soilData: extractedFromReport!, compact: true),
+                    if (extractedFromReport != null)
+                      SoilAnalysisSection(
+                          soilData: extractedFromReport!, compact: true),
                   ],
                 ] else ...[
                   DropdownButtonFormField<String>(
                     initialValue: soilType,
                     decoration: const InputDecoration(labelText: 'Soil Type'),
-                    items: const ['Black', 'Alluvial', 'Red', 'Loamy', 'Clayey', 'Sandy']
+                    items: const [
+                      'Black',
+                      'Alluvial',
+                      'Red',
+                      'Loamy',
+                      'Clayey',
+                      'Sandy'
+                    ]
                         .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                         .toList(),
-                    onChanged: (v) => setModalState(() => soilType = v ?? 'Black'),
+                    onChanged: (v) =>
+                        setModalState(() => soilType = v ?? 'Black'),
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: prevCropCtrl,
-                    decoration: const InputDecoration(labelText: 'Previous Crop (e.g. Soybean, Onion)'),
+                    decoration: const InputDecoration(
+                        labelText: 'Previous Crop (e.g. Soybean, Onion)'),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -430,16 +513,20 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                       Expanded(
                         child: TextField(
                           controller: phCtrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: const InputDecoration(labelText: 'pH (optional)'),
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration:
+                              const InputDecoration(labelText: 'pH (optional)'),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
                           controller: ocCtrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: const InputDecoration(labelText: 'OC % (optional)'),
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration: const InputDecoration(
+                              labelText: 'OC % (optional)'),
                         ),
                       ),
                     ],
@@ -451,7 +538,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         child: TextField(
                           controller: nCtrl,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'N (kg/ha)'),
+                          decoration:
+                              const InputDecoration(labelText: 'N (kg/ha)'),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -459,7 +547,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         child: TextField(
                           controller: pCtrl,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'P (kg/ha)'),
+                          decoration:
+                              const InputDecoration(labelText: 'P (kg/ha)'),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -467,7 +556,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         child: TextField(
                           controller: kCtrl,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'K (kg/ha)'),
+                          decoration:
+                              const InputDecoration(labelText: 'K (kg/ha)'),
                         ),
                       ),
                     ],
@@ -477,7 +567,10 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                   const SizedBox(height: 10),
                   Text(
                     modalError!,
-                    style: const TextStyle(color: AppTheme.vermilion, fontSize: 12, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                        color: AppTheme.vermilion,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700),
                   ),
                 ],
                 const SizedBox(height: 16),
@@ -486,15 +579,18 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                       ? null
                       : () async {
                           if (nameCtrl.text.trim().isEmpty) {
-                            setModalState(() => modalError = 'Please enter a farm plot name.');
+                            setModalState(() =>
+                                modalError = 'Please enter a farm plot name.');
                             return;
                           }
                           if (useGps && (lat == null || lng == null)) {
-                            setModalState(() => modalError = 'Detect GPS location or switch to Enter Manually.');
+                            setModalState(() => modalError =
+                                'Detect GPS location or switch to Enter Manually.');
                             return;
                           }
                           if (hasSoilReport && soilReportPath == null) {
-                            setModalState(() => modalError = 'Please attach a soil report or choose "No, Enter Manually".');
+                            setModalState(() => modalError =
+                                'Please attach a soil report or choose "No, Enter Manually".');
                             return;
                           }
 
@@ -510,7 +606,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                           try {
                             final created = await api.post('/farms', body: {
                               'name': farmName,
-                              'area_value': double.tryParse(areaCtrl.text) ?? 1.0,
+                              'area_value':
+                                  double.tryParse(areaCtrl.text) ?? 1.0,
                               'area_unit': unit,
                               'water_source': waterSource,
                               'irrigation_method': irrMethod,
@@ -520,7 +617,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                               'village': villageCtrl.text.trim(),
                               'lat': lat,
                               'lng': lng,
-                              if (prevCrop.isNotEmpty) 'current_crop_name': prevCrop,
+                              if (prevCrop.isNotEmpty)
+                                'current_crop_name': prevCrop,
                             });
 
                             final newFarmId = created is Map<String, dynamic>
@@ -528,7 +626,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                 : '';
 
                             if (hasSoilReport && soilReportPath != null) {
-                              final savedPath = await SoilReportStore.saveReportImage(
+                              final savedPath =
+                                  await SoilReportStore.saveReportImage(
                                 farmId: newFarmId,
                                 farmName: farmName,
                                 sourcePath: soilReportPath!,
@@ -541,32 +640,50 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                     fileField: 'file',
                                     filePath: savedPath,
                                   );
-                                  if (res is Map<String, dynamic>) extracted = res;
+                                  if (res is Map<String, dynamic>) {
+                                    extracted = res;
+                                  }
                                 } catch (_) {}
                               }
-                              final resolvedAnalysis = extracted['analysis'] ?? extractedFromReport?['analysis'];
+                              final resolvedAnalysis = extracted['analysis'] ??
+                                  extractedFromReport?['analysis'];
                               final soilBody = <String, dynamic>{
-                                'soil_type': (extracted['soil_type'] ?? extractedFromReport?['soil_type'] ?? 'Black').toString(),
-                                'ph': extracted['ph'] ?? extractedFromReport?['ph'],
-                                'n': extracted['n'] ?? extractedFromReport?['n'],
-                                'p': extracted['p'] ?? extractedFromReport?['p'],
-                                'k': extracted['k'] ?? extractedFromReport?['k'],
-                                'oc': extracted['oc'] ?? extractedFromReport?['oc'],
+                                'soil_type': (extracted['soil_type'] ??
+                                        extractedFromReport?['soil_type'] ??
+                                        'Black')
+                                    .toString(),
+                                'ph': extracted['ph'] ??
+                                    extractedFromReport?['ph'],
+                                'n':
+                                    extracted['n'] ?? extractedFromReport?['n'],
+                                'p':
+                                    extracted['p'] ?? extractedFromReport?['p'],
+                                'k':
+                                    extracted['k'] ?? extractedFromReport?['k'],
+                                'oc': extracted['oc'] ??
+                                    extractedFromReport?['oc'],
                                 'source': 'report',
-                                'report_file_path': extracted['report_file_path'] ?? savedPath,
+                                'report_file_path':
+                                    extracted['report_file_path'] ?? savedPath,
                                 'confirmed_by_farmer': true,
                               };
                               Map<String, dynamic>? savedFromServer;
                               if (newFarmId.isNotEmpty) {
                                 try {
-                                  final putRes = await api.put('/farms/$newFarmId/soil', body: soilBody);
-                                  if (putRes is Map<String, dynamic>) savedFromServer = putRes;
+                                  final putRes = await api.put(
+                                      '/farms/$newFarmId/soil',
+                                      body: soilBody);
+                                  if (putRes is Map<String, dynamic>) {
+                                    savedFromServer = putRes;
+                                  }
                                 } catch (_) {}
                               }
                               final localCacheBody = <String, dynamic>{
                                 ...soilBody,
-                                if (savedFromServer?['analysis'] != null || resolvedAnalysis != null)
-                                  'analysis': savedFromServer?['analysis'] ?? resolvedAnalysis,
+                                if (savedFromServer?['analysis'] != null ||
+                                    resolvedAnalysis != null)
+                                  'analysis': savedFromServer?['analysis'] ??
+                                      resolvedAnalysis,
                               };
                               await SoilReportStore.saveSoilCache(
                                 farmId: newFarmId,
@@ -581,13 +698,15 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                 'p': double.tryParse(pCtrl.text),
                                 'k': double.tryParse(kCtrl.text),
                                 'oc': double.tryParse(ocCtrl.text),
-                                if (prevCrop.isNotEmpty) 'previous_crop': prevCrop,
+                                if (prevCrop.isNotEmpty)
+                                  'previous_crop': prevCrop,
                                 'source': 'manual',
                                 'confirmed_by_farmer': true,
                               };
                               if (newFarmId.isNotEmpty) {
                                 try {
-                                  await api.put('/farms/$newFarmId/soil', body: soilBody);
+                                  await api.put('/farms/$newFarmId/soil',
+                                      body: soilBody);
                                 } catch (_) {}
                               }
                               await SoilReportStore.saveSoilCache(
@@ -602,16 +721,20 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                           } on ApiException catch (e) {
                             setModalState(() => modalError = e.message);
                           } catch (_) {
-                            setModalState(() => modalError = 'Failed to save farm plot. Please try again.');
+                            setModalState(() => modalError =
+                                'Failed to save farm plot. Please try again.');
                           } finally {
-                            if (ctx.mounted) setModalState(() => savingFarm = false);
+                            if (ctx.mounted) {
+                              setModalState(() => savingFarm = false);
+                            }
                           }
                         },
                   child: savingFarm
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.pureWhite),
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: AppTheme.pureWhite),
                         )
                       : const Text('Save Farm Plot'),
                 ),
@@ -623,7 +746,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
     );
   }
 
-  Future<void> _uploadSoilReport(Map<String, dynamic> farm, {ReportPickSource? forcedSource}) async {
+  Future<void> _uploadSoilReport(Map<String, dynamic> farm,
+      {ReportPickSource? forcedSource}) async {
     final farmId = farm['id'].toString();
     final farmName = (farm['name'] ?? 'Farm').toString();
     final source = forcedSource ??
@@ -633,17 +757,20 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
             child: Wrap(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.photo_camera, color: AppTheme.emerald),
+                  leading:
+                      const Icon(Icons.photo_camera, color: AppTheme.emerald),
                   title: const Text('Take Soil Report Photo'),
                   onTap: () => Navigator.pop(ctx, ReportPickSource.camera),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.photo_library, color: AppTheme.emerald),
+                  leading:
+                      const Icon(Icons.photo_library, color: AppTheme.emerald),
                   title: const Text('Choose Image from Gallery'),
                   onTap: () => Navigator.pop(ctx, ReportPickSource.gallery),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.picture_as_pdf, color: AppTheme.vermilion),
+                  leading: const Icon(Icons.picture_as_pdf,
+                      color: AppTheme.vermilion),
                   title: const Text('Upload PDF Soil Report'),
                   onTap: () => Navigator.pop(ctx, ReportPickSource.pdf),
                 ),
@@ -675,7 +802,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
       setState(() => _localReportPaths[farmId] = savedPath);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Soil report verified & analyzed by AI! Review values below.'),
+          content: Text(
+              'Soil report verified & analyzed by AI! Review values below.'),
           backgroundColor: AppTheme.emerald,
         ),
       );
@@ -693,7 +821,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('AI could not verify this file. Please upload a valid soil report image or PDF.'),
+          content: Text(
+              'AI could not verify this file. Please upload a valid soil report image or PDF.'),
           backgroundColor: AppTheme.vermilion,
         ),
       );
@@ -726,7 +855,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.picture_as_pdf, color: AppTheme.vermilion),
+              leading:
+                  const Icon(Icons.picture_as_pdf, color: AppTheme.vermilion),
               title: const Text('Replace Report (PDF)'),
               onTap: () {
                 Navigator.pop(ctx);
@@ -881,10 +1011,12 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
     final pCtrl = TextEditingController(text: initial['p']?.toString() ?? '');
     final kCtrl = TextEditingController(text: initial['k']?.toString() ?? '');
     final ocCtrl = TextEditingController(text: initial['oc']?.toString() ?? '');
-    final prevCropCtrl = TextEditingController(text: initial['previous_crop']?.toString() ?? '');
+    final prevCropCtrl =
+        TextEditingController(text: initial['previous_crop']?.toString() ?? '');
     String soilType = (initial['soil_type'] ?? 'Black').toString();
     final effectivePreview = previewPath ?? _localReportPaths[farmId];
-    final hasReport = initial['report_file_path'] != null || effectivePreview != null;
+    final hasReport =
+        initial['report_file_path'] != null || effectivePreview != null;
     bool saving = false;
 
     await showDialog(
@@ -905,17 +1037,20 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                     decoration: BoxDecoration(
                       color: AppTheme.emerald.withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppTheme.emerald.withValues(alpha: 0.3)),
+                      border: Border.all(
+                          color: AppTheme.emerald.withValues(alpha: 0.3)),
                     ),
                     child: Row(
                       children: [
-                        if (effectivePreview != null && File(effectivePreview).existsSync()) ...[
+                        if (effectivePreview != null &&
+                            File(effectivePreview).existsSync()) ...[
                           ReportFileThumb(filePath: effectivePreview, size: 40),
                           const SizedBox(width: 10),
                         ] else
                           const Padding(
                             padding: EdgeInsets.only(right: 8),
-                            child: Icon(Icons.check_circle, color: AppTheme.emerald, size: 20),
+                            child: Icon(Icons.check_circle,
+                                color: AppTheme.emerald, size: 20),
                           ),
                         const Expanded(
                           child: Text(
@@ -934,28 +1069,70 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                 if (initial['message'] != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(initial['message'].toString(), style: const TextStyle(fontSize: 12)),
+                    child: Text(initial['message'].toString(),
+                        style: const TextStyle(fontSize: 12)),
                   ),
                 DropdownButtonFormField<String>(
-                  initialValue: const ['Black', 'Alluvial', 'Red', 'Loamy', 'Clayey', 'Sandy'].contains(soilType) ? soilType : 'Black',
+                  initialValue: const [
+                    'Black',
+                    'Alluvial',
+                    'Red',
+                    'Loamy',
+                    'Clayey',
+                    'Sandy'
+                  ].contains(soilType)
+                      ? soilType
+                      : 'Black',
                   decoration: const InputDecoration(labelText: 'Soil Type'),
-                  items: const ['Black', 'Alluvial', 'Red', 'Loamy', 'Clayey', 'Sandy']
+                  items: const [
+                    'Black',
+                    'Alluvial',
+                    'Red',
+                    'Loamy',
+                    'Clayey',
+                    'Sandy'
+                  ]
                       .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                       .toList(),
                   onChanged: (v) => soilType = v ?? 'Black',
                 ),
                 const SizedBox(height: 8),
-                TextField(controller: phCtrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'pH (e.g. 6.8)')),
+                TextField(
+                    controller: phCtrl,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration:
+                        const InputDecoration(labelText: 'pH (e.g. 6.8)')),
                 const SizedBox(height: 8),
-                TextField(controller: nCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nitrogen N (kg/ha)')),
+                TextField(
+                    controller: nCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration:
+                        const InputDecoration(labelText: 'Nitrogen N (kg/ha)')),
                 const SizedBox(height: 8),
-                TextField(controller: pCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Phosphorus P (kg/ha)')),
+                TextField(
+                    controller: pCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                        labelText: 'Phosphorus P (kg/ha)')),
                 const SizedBox(height: 8),
-                TextField(controller: kCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Potassium K (kg/ha)')),
+                TextField(
+                    controller: kCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                        labelText: 'Potassium K (kg/ha)')),
                 const SizedBox(height: 8),
-                TextField(controller: ocCtrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Organic Carbon (%)')),
+                TextField(
+                    controller: ocCtrl,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration:
+                        const InputDecoration(labelText: 'Organic Carbon (%)')),
                 const SizedBox(height: 8),
-                TextField(controller: prevCropCtrl, decoration: const InputDecoration(labelText: 'Previous Crop (optional)')),
+                TextField(
+                    controller: prevCropCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'Previous Crop (optional)')),
               ],
             ),
           ),
@@ -976,21 +1153,27 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         'p': double.tryParse(pCtrl.text),
                         'k': double.tryParse(kCtrl.text),
                         'oc': double.tryParse(ocCtrl.text),
-                        if (prevCropCtrl.text.trim().isNotEmpty) 'previous_crop': prevCropCtrl.text.trim(),
+                        if (prevCropCtrl.text.trim().isNotEmpty)
+                          'previous_crop': prevCropCtrl.text.trim(),
                         'source': hasReport ? 'report' : 'manual',
-                        'report_file_path': initial['report_file_path'] ?? effectivePreview,
+                        'report_file_path':
+                            initial['report_file_path'] ?? effectivePreview,
                         'confirmed_by_farmer': true,
                       };
                       Map<String, dynamic> persisted = {
                         ...soilBody,
-                        if (initial['analysis'] != null) 'analysis': initial['analysis'],
+                        if (initial['analysis'] != null)
+                          'analysis': initial['analysis'],
                       };
                       try {
-                        final res = await context.read<ApiClient>().put('/farms/$farmId/soil', body: soilBody);
+                        final res = await context
+                            .read<ApiClient>()
+                            .put('/farms/$farmId/soil', body: soilBody);
                         if (res is Map<String, dynamic>) {
                           persisted = {
                             ...res,
-                            if (res['analysis'] == null && initial['analysis'] != null)
+                            if (res['analysis'] == null &&
+                                initial['analysis'] != null)
                               'analysis': initial['analysis'],
                           };
                         }
@@ -1017,7 +1200,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                   ? const SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.pureWhite),
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: AppTheme.pureWhite),
                     )
                   : const Text('Save'),
             ),
@@ -1034,7 +1218,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
       appBar: AppBar(
         title: Text(l10n.farmProfileTitle),
         actions: [
-          IconButton(icon: const Icon(Icons.add), onPressed: _openAddFarmDialog),
+          IconButton(
+              icon: const Icon(Icons.add), onPressed: _openAddFarmDialog),
         ],
       ),
       body: Column(
@@ -1068,20 +1253,27 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Expanded(
                                       child: Text(
                                         (farm['name'] ?? 'Farm').toString(),
-                                        style: Theme.of(context).textTheme.titleLarge,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleLarge,
                                       ),
                                     ),
-                                    Chip(label: Text('${farm['area_value']} ${farm['area_unit']}')),
+                                    Chip(
+                                        label: Text(
+                                            '${farm['area_value']} ${farm['area_unit']}')),
                                   ],
                                 ),
                                 const SizedBox(height: 6),
-                                Text('${farm['village'] ?? ''} ${farm['district'] ?? ''}, ${farm['state'] ?? ''}'),
-                                Text('Water: ${farm['water_source']} • Method: ${farm['irrigation_method']}'),
+                                Text(
+                                    '${farm['village'] ?? ''} ${farm['district'] ?? ''}, ${farm['state'] ?? ''}'),
+                                Text(
+                                    'Water: ${farm['water_source']} • Method: ${farm['irrigation_method']}'),
                                 const SizedBox(height: 12),
                                 if (hasReport)
                                   Row(
@@ -1091,7 +1283,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                           onPressed: _uploadingFarmId != null
                                               ? null
                                               : () => _viewSoilReport(farm),
-                                          icon: const Icon(Icons.visibility_outlined),
+                                          icon: const Icon(
+                                              Icons.visibility_outlined),
                                           label: const Text('View Report'),
                                         ),
                                       ),
@@ -1100,18 +1293,22 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                         child: ElevatedButton.icon(
                                           onPressed: _uploadingFarmId != null
                                               ? null
-                                              : () => _openEditReportSheet(farm),
+                                              : () =>
+                                                  _openEditReportSheet(farm),
                                           icon: isUploading
                                               ? const SizedBox(
                                                   width: 16,
                                                   height: 16,
-                                                  child: CircularProgressIndicator(
+                                                  child:
+                                                      CircularProgressIndicator(
                                                     strokeWidth: 2,
                                                     color: AppTheme.pureWhite,
                                                   ),
                                                 )
                                               : const Icon(Icons.edit_outlined),
-                                          label: Text(isUploading ? 'Uploading...' : 'Edit Report'),
+                                          label: Text(isUploading
+                                              ? 'Uploading...'
+                                              : 'Edit Report'),
                                         ),
                                       ),
                                     ],
@@ -1128,10 +1325,14 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                               ? const SizedBox(
                                                   width: 16,
                                                   height: 16,
-                                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                          strokeWidth: 2),
                                                 )
                                               : const Icon(Icons.upload_file),
-                                          label: Text(isUploading ? 'Uploading...' : l10n.uploadSoilReport),
+                                          label: Text(isUploading
+                                              ? 'Uploading...'
+                                              : l10n.uploadSoilReport),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
@@ -1139,7 +1340,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                         child: ElevatedButton(
                                           onPressed: _uploadingFarmId != null
                                               ? null
-                                              : () => _openSoilConfirmDialog(farm, soil ?? {}),
+                                              : () => _openSoilConfirmDialog(
+                                                  farm, soil ?? {}),
                                           child: const Text('Edit Soil'),
                                         ),
                                       ),
@@ -1154,7 +1356,9 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                             color: AppTheme.bone,
                             child: InkWell(
                               borderRadius: BorderRadius.circular(18),
-                              onTap: hasReport ? () => _viewSoilReport(farm) : () => _openSoilConfirmDialog(farm, soil),
+                              onTap: hasReport
+                                  ? () => _viewSoilReport(farm)
+                                  : () => _openSoilConfirmDialog(farm, soil),
                               child: Padding(
                                 padding: const EdgeInsets.all(16),
                                 child: Column(
@@ -1162,7 +1366,8 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        const Icon(Icons.terrain, color: AppTheme.walnutBrown),
+                                        const Icon(Icons.terrain,
+                                            color: AppTheme.walnutBrown),
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
@@ -1176,15 +1381,20 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                         ),
                                         if (hasReport)
                                           Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 8, vertical: 4),
                                             decoration: BoxDecoration(
-                                              color: AppTheme.emerald.withValues(alpha: 0.14),
-                                              borderRadius: BorderRadius.circular(99),
+                                              color: AppTheme.emerald
+                                                  .withValues(alpha: 0.14),
+                                              borderRadius:
+                                                  BorderRadius.circular(99),
                                             ),
                                             child: const Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                Icon(Icons.check_circle, size: 13, color: AppTheme.emerald),
+                                                Icon(Icons.check_circle,
+                                                    size: 13,
+                                                    color: AppTheme.emerald),
                                                 SizedBox(width: 4),
                                                 Text(
                                                   'Report Uploaded',
@@ -1202,7 +1412,9 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                     const SizedBox(height: 8),
                                     Text(
                                       'pH: ${soil['ph'] ?? '--'} | N: ${soil['n'] ?? '--'} | P: ${soil['p'] ?? '--'} | K: ${soil['k'] ?? '--'} | OC: ${soil['oc'] ?? '--'}%',
-                                      style: const TextStyle(color: AppTheme.bottleGreen, fontWeight: FontWeight.w600),
+                                      style: const TextStyle(
+                                          color: AppTheme.bottleGreen,
+                                          fontWeight: FontWeight.w600),
                                     ),
                                     SoilAnalysisSection(soilData: soil),
                                     if (soil['ph'] == null &&
@@ -1220,7 +1432,9 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                         ),
                                       ),
                                     ],
-                                    if ((soil['previous_crop'] ?? '').toString().isNotEmpty) ...[
+                                    if ((soil['previous_crop'] ?? '')
+                                        .toString()
+                                        .isNotEmpty) ...[
                                       const SizedBox(height: 4),
                                       Text(
                                         'Previous Crop: ${soil['previous_crop']}',

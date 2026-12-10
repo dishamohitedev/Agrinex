@@ -92,7 +92,8 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: bone,
-        labelStyle: const TextStyle(color: bottleGreen, fontWeight: FontWeight.w700, fontSize: 12),
+        labelStyle: const TextStyle(
+            color: bottleGreen, fontWeight: FontWeight.w700, fontSize: 12),
         side: BorderSide(color: walnutBrown.withValues(alpha: 0.16)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -103,7 +104,8 @@ class AppTheme {
           minimumSize: const Size(48, 52),
           elevation: 0,
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -113,14 +115,17 @@ class AppTheme {
           minimumSize: const Size(48, 50),
           side: const BorderSide(color: emerald, width: 1.5),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: pureWhite,
-        labelStyle: const TextStyle(color: walnutBrown, fontWeight: FontWeight.w600),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        labelStyle:
+            const TextStyle(color: walnutBrown, fontWeight: FontWeight.w600),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: walnutBrown.withValues(alpha: 0.25)),
@@ -138,18 +143,24 @@ class AppTheme {
         indicatorSize: TabBarIndicatorSize.tab,
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? pureWhite : walnutBrown),
-        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? emerald : bone),
+        thumbColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? pureWhite : walnutBrown),
+        trackColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? emerald : bone),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: tangerine,
         linearTrackColor: bone,
       ),
       textTheme: const TextTheme(
-        headlineSmall: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: bottleGreen),
-        titleLarge: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: bottleGreen),
-        titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: bottleGreen),
-        bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: bottleGreen),
+        headlineSmall: TextStyle(
+            fontSize: 22, fontWeight: FontWeight.w800, color: bottleGreen),
+        titleLarge: TextStyle(
+            fontSize: 19, fontWeight: FontWeight.w800, color: bottleGreen),
+        titleMedium: TextStyle(
+            fontSize: 16, fontWeight: FontWeight.w700, color: bottleGreen),
+        bodyLarge: TextStyle(
+            fontSize: 16, fontWeight: FontWeight.w500, color: bottleGreen),
         bodyMedium: TextStyle(fontSize: 14, color: walnutBrown),
       ),
     );

@@ -25,7 +25,7 @@ class MarketScorer:
         Finds matching mandi records from context and evaluates price performance against baselines.
         """
         crop_root = crop.crop_name.split("-")[0].strip()
-        
+
         # Find matching mandi record from the collected market context
         mandi_record = None
         for record in context.market:
@@ -33,7 +33,7 @@ class MarketScorer:
             if crop_root.lower() in record.commodity.lower() or record.commodity.lower() in crop_root.lower():
                 mandi_record = record
                 break
-                
+
         # If no real-time price is found, assign a standard average score
         if not mandi_record or mandi_record.modal_price <= 0:
             return 75.0
@@ -48,5 +48,5 @@ class MarketScorer:
         # If price is 20% higher than baseline, score is 75 + 20 = 95.0
         # Capped between 30.0 and 100.0
         calculated_score = 75.0 + (price_ratio - 1.0) * 100.0
-        
+
         return round(max(30.0, min(100.0, calculated_score)), 1)

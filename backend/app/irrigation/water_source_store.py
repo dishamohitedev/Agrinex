@@ -37,7 +37,7 @@ class WaterSourceStore:
             except Exception as e:
                 print(f"[WaterSourceStore] DB Error in get_sources: {e}")
                 # Fallback if DB fails
-        
+
         # JSON fallback
         store = cls._read_store()
         return [s for s in store if s.get("user_id") == user_id]
@@ -55,13 +55,13 @@ class WaterSourceStore:
                     "max_capacity_liters": source_data.get("max_capacity_liters"),
                     "updated_at": datetime.now(timezone.utc).isoformat()
                 }
-                
+
                 source_id = source_data.get("id")
                 if source_id:
                     res = admin_supabase.table("farm_water_sources").update(db_data).eq("user_id", user_id).eq("id", source_id).execute()
                 else:
                     res = admin_supabase.table("farm_water_sources").insert(db_data).execute()
-                
+
                 if res.data:
                     return res.data[0]
             except Exception as e:
@@ -70,7 +70,7 @@ class WaterSourceStore:
         # JSON fallback
         store = cls._read_store()
         source_id = source_data.get("id")
-        
+
         if source_id:
             # Find and update
             updated = None
@@ -88,7 +88,7 @@ class WaterSourceStore:
             if updated:
                 cls._write_store(store)
                 return updated
-        
+
         # Create new
         new_source = {
             "id": str(uuid.uuid4()),
@@ -107,7 +107,7 @@ class WaterSourceStore:
     def update_level(cls, user_id: str, source_id: str, level_pct: int) -> Optional[dict]:
         if level_pct < 0 or level_pct > 100:
             raise ValueError("Level percentage must be between 0 and 100.")
-            
+
         if cls.use_db:
             try:
                 res = admin_supabase.table("farm_water_sources").update({

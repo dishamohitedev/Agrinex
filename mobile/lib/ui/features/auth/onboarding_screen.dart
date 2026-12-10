@@ -196,7 +196,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       setState(() {
         _soilReportPath = null;
         _extractedSoil = null;
-        _error = 'AI could not verify this file. Please upload a valid soil report image or PDF.';
+        _error =
+            'AI could not verify this file. Please upload a valid soil report image or PDF.';
       });
     } finally {
       if (mounted) setState(() => _validatingReport = false);
@@ -221,21 +222,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return;
       }
       if (_useGpsLocation && (_latitude == null || _longitude == null)) {
-        setState(() => _error = 'Tap "Detect My Location via GPS" or switch to Enter Manually.');
+        setState(() => _error =
+            'Tap "Detect My Location via GPS" or switch to Enter Manually.');
         return;
       }
       if (_stateCtrl.text.trim().isEmpty ||
           _districtCtrl.text.trim().isEmpty ||
           _talukaCtrl.text.trim().isEmpty ||
           _villageCtrl.text.trim().isEmpty) {
-        setState(() => _error = 'Please fill in your State, District, Taluka, and Village.');
+        setState(() => _error =
+            'Please fill in your State, District, Taluka, and Village.');
         return;
       }
     }
     if (_currentStep == 2) {
       final sizeVal = double.tryParse(_farmSizeCtrl.text.trim());
       if (sizeVal == null || sizeVal <= 0) {
-        setState(() => _error = 'Please enter a valid farm size greater than 0.');
+        setState(
+            () => _error = 'Please enter a valid farm size greater than 0.');
         return;
       }
       if (_selectedGoals.isEmpty) {
@@ -243,7 +247,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return;
       }
       if (_hasSoilReport && _soilReportPath == null) {
-        setState(() => _error = 'Please upload your soil report photo or choose "No, Enter Manually".');
+        setState(() => _error =
+            'Please upload your soil report photo or choose "No, Enter Manually".');
         return;
       }
     }
@@ -353,9 +358,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             }
           } catch (_) {}
         }
-        final resolvedAnalysis = extracted['analysis'] ?? _extractedSoil?['analysis'];
+        final resolvedAnalysis =
+            extracted['analysis'] ?? _extractedSoil?['analysis'];
         final soilBody = <String, dynamic>{
-          'soil_type': (extracted['soil_type'] ?? _extractedSoil?['soil_type'] ?? 'Black').toString(),
+          'soil_type': (extracted['soil_type'] ??
+                  _extractedSoil?['soil_type'] ??
+                  'Black')
+              .toString(),
           'ph': extracted['ph'] ?? _extractedSoil?['ph'],
           'n': extracted['n'] ?? _extractedSoil?['n'],
           'p': extracted['p'] ?? _extractedSoil?['p'],
@@ -377,7 +386,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           farmName: farmName,
           soilBody: {
             ...soilBody,
-            if (savedFromServer?['analysis'] != null || resolvedAnalysis != null)
+            if (savedFromServer?['analysis'] != null ||
+                resolvedAnalysis != null)
               'analysis': savedFromServer?['analysis'] ?? resolvedAnalysis,
           },
         );
@@ -408,7 +418,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Onboarding submission failed. Check your data and retry.');
+        setState(() => _error =
+            'Onboarding submission failed. Check your data and retry.');
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -436,7 +447,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           height: 30,
                           color: AppTheme.pureWhite,
                           padding: const EdgeInsets.all(2),
-                          child: Image.asset('assets/images/app_logo.png', fit: BoxFit.contain),
+                          child: Image.asset('assets/images/app_logo.png',
+                              fit: BoxFit.contain),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -451,7 +463,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ],
                   ),
                   TextButton(
-                    onPressed: _submitting ? null : () => context.read<AuthController>().logout(),
+                    onPressed: _submitting
+                        ? null
+                        : () => context.read<AuthController>().logout(),
                     child: const Text(
                       'Logout / Exit',
                       style: TextStyle(
@@ -484,7 +498,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   decoration: BoxDecoration(
                     color: AppTheme.pureWhite,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: AppTheme.emerald.withValues(alpha: 0.08)),
+                    border: Border.all(
+                        color: AppTheme.emerald.withValues(alpha: 0.08)),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.04),
@@ -506,7 +521,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           decoration: BoxDecoration(
                             color: AppTheme.vermilion.withValues(alpha: 0.10),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppTheme.vermilion.withValues(alpha: 0.25)),
+                            border: Border.all(
+                                color:
+                                    AppTheme.vermilion.withValues(alpha: 0.25)),
                           ),
                           child: Text(
                             _error!,
@@ -545,7 +562,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.emerald,
                                 foregroundColor: AppTheme.pureWhite,
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 13),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),
@@ -570,7 +588,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.emerald,
                                 foregroundColor: AppTheme.pureWhite,
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 13),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),
@@ -643,14 +662,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         height: 2.5,
         margin: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
-          color: isDone ? AppTheme.emerald : AppTheme.walnutBrown.withValues(alpha: 0.16),
+          color: isDone
+              ? AppTheme.emerald
+              : AppTheme.walnutBrown.withValues(alpha: 0.16),
           borderRadius: BorderRadius.circular(99),
         ),
       ),
     );
   }
 
-  Widget _buildHeader(IconData icon, Color iconBg, Color iconColor, String title, String subtitle) {
+  Widget _buildHeader(IconData icon, Color iconBg, Color iconColor,
+      String title, String subtitle) {
     return Column(
       children: [
         Row(
@@ -719,11 +741,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.12)),
+        borderSide:
+            BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.12)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.12)),
+        borderSide:
+            BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.12)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -744,17 +768,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? AppTheme.emerald.withValues(alpha: 0.12) : AppTheme.boneLight.withValues(alpha: 0.6),
+          color: selected
+              ? AppTheme.emerald.withValues(alpha: 0.12)
+              : AppTheme.boneLight.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? AppTheme.emerald : AppTheme.walnutBrown.withValues(alpha: 0.15),
+            color: selected
+                ? AppTheme.emerald
+                : AppTheme.walnutBrown.withValues(alpha: 0.15),
             width: selected ? 1.5 : 1,
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 18, color: selected ? AppTheme.emerald : AppTheme.walnutBrown),
+            Icon(icon,
+                size: 18,
+                color: selected ? AppTheme.emerald : AppTheme.walnutBrown),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -842,7 +872,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.pureWhite),
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: AppTheme.pureWhite),
                   )
                 : const Icon(Icons.gps_fixed),
             label: Text(
@@ -856,7 +887,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               backgroundColor: AppTheme.emerald,
               foregroundColor: AppTheme.pureWhite,
               padding: const EdgeInsets.symmetric(vertical: 13),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
             ),
           ),
         ],
@@ -868,7 +900,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _fieldLabel('STATE'),
-                  TextField(controller: _stateCtrl, decoration: _inputDecoration()),
+                  TextField(
+                      controller: _stateCtrl, decoration: _inputDecoration()),
                 ],
               ),
             ),
@@ -878,7 +911,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _fieldLabel('DISTRICT'),
-                  TextField(controller: _districtCtrl, decoration: _inputDecoration()),
+                  TextField(
+                      controller: _districtCtrl,
+                      decoration: _inputDecoration()),
                 ],
               ),
             ),
@@ -955,7 +990,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _validatingReport ? null : () => _pickSoilReport(ReportPickSource.camera),
+                  onPressed: _validatingReport
+                      ? null
+                      : () => _pickSoilReport(ReportPickSource.camera),
                   icon: const Icon(Icons.photo_camera, size: 17),
                   label: const Text('Camera', overflow: TextOverflow.ellipsis),
                 ),
@@ -963,7 +1000,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _validatingReport ? null : () => _pickSoilReport(ReportPickSource.gallery),
+                  onPressed: _validatingReport
+                      ? null
+                      : () => _pickSoilReport(ReportPickSource.gallery),
                   icon: const Icon(Icons.photo_library, size: 17),
                   label: const Text('Gallery', overflow: TextOverflow.ellipsis),
                 ),
@@ -971,7 +1010,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _validatingReport ? null : () => _pickSoilReport(ReportPickSource.pdf),
+                  onPressed: _validatingReport
+                      ? null
+                      : () => _pickSoilReport(ReportPickSource.pdf),
                   icon: const Icon(Icons.picture_as_pdf, size: 17),
                   label: const Text('PDF', overflow: TextOverflow.ellipsis),
                 ),
@@ -982,7 +1023,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             const SizedBox(height: 10),
             const Row(
               children: [
-                SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2)),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -993,7 +1037,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ],
             ),
           ],
-          if (_soilReportPath != null && File(_soilReportPath!).existsSync()) ...[
+          if (_soilReportPath != null &&
+              File(_soilReportPath!).existsSync()) ...[
             const SizedBox(height: 10),
             ReportPreviewTile(
               filePath: _soilReportPath!,
@@ -1005,7 +1050,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 _extractedSoil = null;
               }),
             ),
-            if (_extractedSoil != null) SoilAnalysisSection(soilData: _extractedSoil!),
+            if (_extractedSoil != null)
+              SoilAnalysisSection(soilData: _extractedSoil!),
           ],
         ] else ...[
           _fieldLabel('SOIL TYPE'),
@@ -1035,7 +1081,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     _fieldLabel('pH (OPTIONAL)'),
                     TextField(
                       controller: _phCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
                       decoration: _inputDecoration(hint: '6.8'),
                     ),
                   ],
@@ -1049,7 +1096,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     _fieldLabel('ORGANIC CARBON %'),
                     TextField(
                       controller: _ocCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
                       decoration: _inputDecoration(hint: '0.6'),
                     ),
                   ],
@@ -1115,7 +1163,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               borderRadius: BorderRadius.circular(14),
               onTap: () => _toggleGoal(goal),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                 decoration: BoxDecoration(
                   color: selected
                       ? AppTheme.emerald.withValues(alpha: 0.12)
@@ -1215,7 +1264,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const Icon(Icons.calendar_today, size: 16, color: AppTheme.walnutBrown),
+                    const Icon(Icons.calendar_today,
+                        size: 16, color: AppTheme.walnutBrown),
                   ],
                 ),
               ),
@@ -1239,7 +1289,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const Icon(Icons.calendar_today, size: 16, color: AppTheme.walnutBrown),
+                    const Icon(Icons.calendar_today,
+                        size: 16, color: AppTheme.walnutBrown),
                   ],
                 ),
               ),

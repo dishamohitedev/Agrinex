@@ -14,7 +14,8 @@ class MarketplaceScreen extends StatefulWidget {
   State<MarketplaceScreen> createState() => _MarketplaceScreenState();
 }
 
-class _MarketplaceScreenState extends State<MarketplaceScreen> with SingleTickerProviderStateMixin {
+class _MarketplaceScreenState extends State<MarketplaceScreen>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabs = TabController(length: 2, vsync: this);
   final _searchCtrl = TextEditingController();
   bool _loading = true;
@@ -45,12 +46,14 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> with SingleTicker
       _error = null;
     });
     try {
-      final res = await context.read<OfflineSyncRepository>().fetchListWithCache(
+      final res =
+          await context.read<OfflineSyncRepository>().fetchListWithCache(
         'marketplace_$_category',
         '/marketplace/listings',
         query: {
           'category': _category,
-          if (_searchCtrl.text.trim().isNotEmpty) 'query': _searchCtrl.text.trim(),
+          if (_searchCtrl.text.trim().isNotEmpty)
+            'query': _searchCtrl.text.trim(),
         },
       );
       if (mounted) setState(() => _items = res.cast<Map<String, dynamic>>());
@@ -82,16 +85,21 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> with SingleTicker
                 children: List.generate(
                   5,
                   (i) => IconButton(
-                    icon: Icon(i < rating ? Icons.star : Icons.star_border, color: AppTheme.amberGlow),
+                    icon: Icon(i < rating ? Icons.star : Icons.star_border,
+                        color: AppTheme.amberGlow),
                     onPressed: () => setDialog(() => rating = i + 1),
                   ),
                 ),
               ),
-              TextField(controller: commentCtrl, decoration: const InputDecoration(labelText: 'Review note')),
+              TextField(
+                  controller: commentCtrl,
+                  decoration: const InputDecoration(labelText: 'Review note')),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel')),
             ElevatedButton(
               onPressed: () async {
                 final api = context.read<ApiClient>();
@@ -99,7 +107,10 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> with SingleTicker
                 try {
                   await api.post(
                     '/marketplace/listings/${item['id']}/review',
-                    body: {'rating': rating, 'comment': commentCtrl.text.trim()},
+                    body: {
+                      'rating': rating,
+                      'comment': commentCtrl.text.trim()
+                    },
                   );
                   await _load();
                 } catch (_) {}
@@ -134,31 +145,57 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> with SingleTicker
                   initialValue: cat,
                   decoration: const InputDecoration(labelText: 'Category'),
                   items: const [
-                    DropdownMenuItem(value: 'labour', child: Text('Farm Labour Crew')),
-                    DropdownMenuItem(value: 'equipment', child: Text('Tractor / Equipment')),
+                    DropdownMenuItem(
+                        value: 'labour', child: Text('Farm Labour Crew')),
+                    DropdownMenuItem(
+                        value: 'equipment', child: Text('Tractor / Equipment')),
                   ],
                   onChanged: (v) => setDialog(() => cat = v ?? 'labour'),
                 ),
                 const SizedBox(height: 8),
-                TextField(controller: providerCtrl, decoration: const InputDecoration(labelText: 'Provider / Crew Name')),
+                TextField(
+                    controller: providerCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'Provider / Crew Name')),
                 const SizedBox(height: 8),
-                TextField(controller: titleCtrl, decoration: const InputDecoration(labelText: 'Service Title')),
+                TextField(
+                    controller: titleCtrl,
+                    decoration:
+                        const InputDecoration(labelText: 'Service Title')),
                 const SizedBox(height: 8),
-                TextField(controller: typeCtrl, decoration: const InputDecoration(labelText: 'Work / Equipment Type')),
+                TextField(
+                    controller: typeCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'Work / Equipment Type')),
                 const SizedBox(height: 8),
-                TextField(controller: rateCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Rate (Rs.)')),
+                TextField(
+                    controller: rateCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Rate (Rs.)')),
                 const SizedBox(height: 8),
-                TextField(controller: phoneCtrl, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone Number')),
+                TextField(
+                    controller: phoneCtrl,
+                    keyboardType: TextInputType.phone,
+                    decoration:
+                        const InputDecoration(labelText: 'Phone Number')),
                 const SizedBox(height: 8),
-                TextField(controller: districtCtrl, decoration: const InputDecoration(labelText: 'District')),
+                TextField(
+                    controller: districtCtrl,
+                    decoration: const InputDecoration(labelText: 'District')),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel')),
             ElevatedButton(
               onPressed: () async {
-                if (providerCtrl.text.trim().isEmpty || titleCtrl.text.trim().isEmpty || phoneCtrl.text.trim().isEmpty) return;
+                if (providerCtrl.text.trim().isEmpty ||
+                    titleCtrl.text.trim().isEmpty ||
+                    phoneCtrl.text.trim().isEmpty) {
+                  return;
+                }
                 final api = context.read<ApiClient>();
                 Navigator.pop(ctx);
                 try {
@@ -166,7 +203,9 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> with SingleTicker
                     'provider_name': providerCtrl.text.trim(),
                     'category': cat,
                     'title': titleCtrl.text.trim(),
-                    'work_or_type': typeCtrl.text.trim().isEmpty ? 'General' : typeCtrl.text.trim(),
+                    'work_or_type': typeCtrl.text.trim().isEmpty
+                        ? 'General'
+                        : typeCtrl.text.trim(),
                     'rate_inr': double.tryParse(rateCtrl.text) ?? 500,
                     'rate_unit': cat == 'labour' ? 'worker/day' : 'hour',
                     'phone': phoneCtrl.text.trim(),
@@ -212,7 +251,8 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> with SingleTicker
               decoration: InputDecoration(
                 hintText: 'Search tractor, harvester, weeding, Nashik...',
                 prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(icon: const Icon(Icons.send), onPressed: _load),
+                suffixIcon:
+                    IconButton(icon: const Icon(Icons.send), onPressed: _load),
               ),
               onSubmitted: (_) => _load(),
             ),
@@ -242,18 +282,26 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> with SingleTicker
                                 Expanded(
                                   child: Text(
                                     (item['title'] ?? '').toString(),
-                                    style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppTheme.bottleGreen),
+                                    style: const TextStyle(
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppTheme.bottleGreen),
                                   ),
                                 ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.emerald.withValues(alpha: 0.14),
+                                    color: AppTheme.emerald
+                                        .withValues(alpha: 0.14),
                                     borderRadius: BorderRadius.circular(99),
                                   ),
                                   child: Text(
                                     'Rs. ${(item['rate_inr'] as num).toInt()}/${item['rate_unit']}',
-                                    style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.emerald, fontSize: 12),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        color: AppTheme.emerald,
+                                        fontSize: 12),
                                   ),
                                 ),
                               ],
@@ -261,27 +309,39 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> with SingleTicker
                             const SizedBox(height: 4),
                             Text(
                               '${item['provider_name']} • ${item['village'] ?? ''} ${item['district'] ?? ''}',
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.walnutBrown),
+                              style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.walnutBrown),
                             ),
-                            if ((item['description'] ?? '').toString().isNotEmpty) ...[
+                            if ((item['description'] ?? '')
+                                .toString()
+                                .isNotEmpty) ...[
                               const SizedBox(height: 6),
-                              Text(item['description'].toString(), style: const TextStyle(fontSize: 12.5)),
+                              Text(item['description'].toString(),
+                                  style: const TextStyle(fontSize: 12.5)),
                             ],
                             const SizedBox(height: 8),
                             Row(
                               children: [
-                                const Icon(Icons.star, size: 16, color: AppTheme.amberGlow),
+                                const Icon(Icons.star,
+                                    size: 16, color: AppTheme.amberGlow),
                                 const SizedBox(width: 4),
-                                Text('${item['avg_rating']} (${item['review_count']})', style: const TextStyle(fontWeight: FontWeight.w700)),
+                                Text(
+                                    '${item['avg_rating']} (${item['review_count']})',
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700)),
                                 const Spacer(),
                                 TextButton.icon(
                                   onPressed: () => _rateListing(item),
-                                  icon: const Icon(Icons.rate_review_outlined, size: 17),
+                                  icon: const Icon(Icons.rate_review_outlined,
+                                      size: 17),
                                   label: const Text('Rate'),
                                 ),
                                 const SizedBox(width: 4),
                                 ElevatedButton.icon(
-                                  onPressed: () => _callPhone((item['phone'] ?? '').toString()),
+                                  onPressed: () => _callPhone(
+                                      (item['phone'] ?? '').toString()),
                                   icon: const Icon(Icons.call, size: 17),
                                   label: const Text('Call'),
                                 ),

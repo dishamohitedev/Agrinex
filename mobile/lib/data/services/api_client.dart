@@ -79,10 +79,12 @@ class ApiClient {
 
   Future<dynamic> get(String path, {Map<String, String>? query}) async {
     final hdrs = await _headers();
-    var response = await _run(() => _http.get(_uri(path, query), headers: hdrs));
+    var response =
+        await _run(() => _http.get(_uri(path, query), headers: hdrs));
     if (response.statusCode == 401 && await _tryRefresh()) {
       final freshHdrs = await _headers();
-      response = await _run(() => _http.get(_uri(path, query), headers: freshHdrs));
+      response =
+          await _run(() => _http.get(_uri(path, query), headers: freshHdrs));
     }
     return _decodeOrThrow(response);
   }
@@ -94,10 +96,12 @@ class ApiClient {
   }) async {
     final hdrs = await _headers(withAuth: withAuth);
     final encoded = body != null ? jsonEncode(body) : null;
-    var response = await _run(() => _http.post(_uri(path), headers: hdrs, body: encoded));
+    var response =
+        await _run(() => _http.post(_uri(path), headers: hdrs, body: encoded));
     if (withAuth && response.statusCode == 401 && await _tryRefresh()) {
       final freshHdrs = await _headers(withAuth: true);
-      response = await _run(() => _http.post(_uri(path), headers: freshHdrs, body: encoded));
+      response = await _run(
+          () => _http.post(_uri(path), headers: freshHdrs, body: encoded));
     }
     return _decodeOrThrow(response);
   }
@@ -105,7 +109,8 @@ class ApiClient {
   Future<dynamic> put(String path, {Object? body}) async {
     final hdrs = await _headers();
     final response = await _run(
-      () => _http.put(_uri(path), headers: hdrs, body: body != null ? jsonEncode(body) : null),
+      () => _http.put(_uri(path),
+          headers: hdrs, body: body != null ? jsonEncode(body) : null),
     );
     return _decodeOrThrow(response);
   }
@@ -113,7 +118,8 @@ class ApiClient {
   Future<dynamic> patch(String path, {Object? body}) async {
     final hdrs = await _headers();
     final response = await _run(
-      () => _http.patch(_uri(path), headers: hdrs, body: body != null ? jsonEncode(body) : null),
+      () => _http.patch(_uri(path),
+          headers: hdrs, body: body != null ? jsonEncode(body) : null),
     );
     return _decodeOrThrow(response);
   }
@@ -135,7 +141,8 @@ class ApiClient {
     }
     request.fields.addAll(fields);
     try {
-      final streamed = await request.send().timeout(const Duration(seconds: 45));
+      final streamed =
+          await request.send().timeout(const Duration(seconds: 45));
       final response = await http.Response.fromStream(streamed);
       return _decodeOrThrow(response);
     } on TimeoutException {
@@ -186,7 +193,8 @@ class ApiClient {
       );
     }
     try {
-      final streamed = await request.send().timeout(const Duration(seconds: 45));
+      final streamed =
+          await request.send().timeout(const Duration(seconds: 45));
       final response = await http.Response.fromStream(streamed);
       return _decodeOrThrow(response);
     } on TimeoutException {
@@ -202,7 +210,8 @@ class ApiClient {
     try {
       final hdrs = await _headers(withAuth: false);
       final resp = await _http
-          .post(_uri('/auth/refresh'), headers: hdrs, body: jsonEncode({'refresh_token': refresh}))
+          .post(_uri('/auth/refresh'),
+              headers: hdrs, body: jsonEncode({'refresh_token': refresh}))
           .timeout(_timeout);
       if (resp.statusCode != 200) return false;
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
@@ -222,7 +231,8 @@ class ApiClient {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.body.isEmpty) return null;
       final contentType = response.headers['content-type'] ?? '';
-      if (contentType.contains('text/csv') || contentType.contains('text/plain')) {
+      if (contentType.contains('text/csv') ||
+          contentType.contains('text/plain')) {
         return response.body;
       }
       return jsonDecode(response.body);

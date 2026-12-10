@@ -57,7 +57,8 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
 
   Future<void> _loadHistory() async {
     final api = context.read<ApiClient>();
-    final cached = await LocalDatabase.instance.getCache('assistant_chat_history');
+    final cached =
+        await LocalDatabase.instance.getCache('assistant_chat_history');
     if (cached is List && mounted) {
       setState(() => _messages = cached.cast<Map<String, dynamic>>());
     }
@@ -65,7 +66,8 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
       final remote = await api.get('/assistant/history');
       if (remote is List && mounted) {
         setState(() => _messages = remote.cast<Map<String, dynamic>>());
-        await LocalDatabase.instance.putCache('assistant_chat_history', _messages);
+        await LocalDatabase.instance
+            .putCache('assistant_chat_history', _messages);
       }
     } catch (_) {}
   }
@@ -85,7 +87,10 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
     try {
       final ok = await _stt.initialize();
       if (!ok) {
-        if (mounted) setState(() => _error = 'Microphone speech recognition is unavailable on this device.');
+        if (mounted) {
+          setState(() => _error =
+              'Microphone speech recognition is unavailable on this device.');
+        }
         return;
       }
       setState(() {
@@ -109,7 +114,8 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    final picked = await ImagePicker().pickImage(source: source, imageQuality: 80, maxWidth: 1400);
+    final picked = await ImagePicker()
+        .pickImage(source: source, imageQuality: 80, maxWidth: 1400);
     if (picked != null && mounted) {
       setState(() => _attachedImagePath = picked.path);
     }
@@ -170,7 +176,8 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
           'suggested_route_label': routeLabel,
         });
       });
-      await LocalDatabase.instance.putCache('assistant_chat_history', _messages);
+      await LocalDatabase.instance
+          .putCache('assistant_chat_history', _messages);
 
       if (reminder != null) {
         await LocalNotificationHelper.showNotification(
@@ -188,7 +195,8 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
         _error = e.message;
         _messages.add({
           'role': 'assistant',
-          'content': 'Offline/error: ${e.message}. Check your connection or view saved reminders.',
+          'content':
+              'Offline/error: ${e.message}. Check your connection or view saved reminders.',
         });
       });
     } catch (_) {
@@ -251,11 +259,15 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
                   children: [
                     Text(
                       l10n.aiAssistantTitle,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppTheme.bottleGreen),
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: AppTheme.bottleGreen),
                     ),
                     Text(
                       'Context: ${widget.currentRoute}',
-                      style: const TextStyle(fontSize: 11, color: AppTheme.walnutBrown),
+                      style: const TextStyle(
+                          fontSize: 11, color: AppTheme.walnutBrown),
                     ),
                   ],
                 ),
@@ -270,7 +282,8 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
               ),
               IconButton(
                 tooltip: _autoSpeak ? 'Mute Voice' : 'Auto Speak',
-                icon: Icon(_autoSpeak ? Icons.volume_up : Icons.volume_off, color: AppTheme.emerald),
+                icon: Icon(_autoSpeak ? Icons.volume_up : Icons.volume_off,
+                    color: AppTheme.emerald),
                 onPressed: () {
                   setState(() => _autoSpeak = !_autoSpeak);
                   if (!_autoSpeak) _tts.stop();
@@ -314,7 +327,9 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
                     child: Text(
                       'Ask by voice, text, or crop photo.\nExample: "Show me mandi prices" or "Remind me to irrigate tomorrow 6 AM".',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppTheme.walnutBrown, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                          color: AppTheme.walnutBrown,
+                          fontWeight: FontWeight.w600),
                     ),
                   )
                 : ListView.builder(
@@ -324,33 +339,52 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
                       final m = _messages[i];
                       final isUser = m['role'] == 'user';
                       final route = m['suggested_route']?.toString();
-                      final routeLabel = (m['suggested_route_label'] ?? route ?? '').toString();
+                      final routeLabel =
+                          (m['suggested_route_label'] ?? route ?? '')
+                              .toString();
                       return Align(
-                        alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+                        alignment: isUser
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
                         child: Container(
                           margin: const EdgeInsets.symmetric(vertical: 4),
                           padding: const EdgeInsets.all(12),
-                          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
+                          constraints: BoxConstraints(
+                              maxWidth:
+                                  MediaQuery.of(context).size.width * 0.78),
                           decoration: BoxDecoration(
-                            color: isUser ? AppTheme.bottleGreen : AppTheme.pureWhite,
+                            color: isUser
+                                ? AppTheme.bottleGreen
+                                : AppTheme.pureWhite,
                             borderRadius: BorderRadius.circular(14),
-                            border: isUser ? null : Border.all(color: AppTheme.walnutBrown.withValues(alpha: 0.14)),
+                            border: isUser
+                                ? null
+                                : Border.all(
+                                    color: AppTheme.walnutBrown
+                                        .withValues(alpha: 0.14)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              if (m['local_image'] != null && File(m['local_image'].toString()).existsSync())
+                              if (m['local_image'] != null &&
+                                  File(m['local_image'].toString())
+                                      .existsSync())
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 6),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
-                                    child: Image.file(File(m['local_image'].toString()), height: 110, fit: BoxFit.cover),
+                                    child: Image.file(
+                                        File(m['local_image'].toString()),
+                                        height: 110,
+                                        fit: BoxFit.cover),
                                   ),
                                 ),
                               Text(
                                 (m['content'] ?? '').toString(),
                                 style: TextStyle(
-                                  color: isUser ? AppTheme.pureWhite : AppTheme.bottleGreen,
+                                  color: isUser
+                                      ? AppTheme.pureWhite
+                                      : AppTheme.bottleGreen,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -361,10 +395,13 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
                                     IconButton(
                                       padding: EdgeInsets.zero,
                                       constraints: const BoxConstraints(),
-                                      icon: const Icon(Icons.volume_up, size: 17, color: AppTheme.emerald),
+                                      icon: const Icon(Icons.volume_up,
+                                          size: 17, color: AppTheme.emerald),
                                       onPressed: () => _tts.speak(
                                         (m['content'] ?? '').toString(),
-                                        languageCode: context.read<AuthController>().localeCode,
+                                        languageCode: context
+                                            .read<AuthController>()
+                                            .localeCode,
                                       ),
                                     ),
                                     if (route != null && route.isNotEmpty) ...[
@@ -374,7 +411,8 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
                                           Navigator.pop(context);
                                           widget.onNavigate(route);
                                         },
-                                        icon: const Icon(Icons.arrow_forward, size: 15),
+                                        icon: const Icon(Icons.arrow_forward,
+                                            size: 15),
                                         label: Text('Open $routeLabel'),
                                       ),
                                     ],
@@ -390,14 +428,18 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text(_error!, style: const TextStyle(color: AppTheme.vermilion, fontSize: 12)),
+              child: Text(_error!,
+                  style:
+                      const TextStyle(color: AppTheme.vermilion, fontSize: 12)),
             ),
           if (_attachedImagePath != null)
             Row(
               children: [
                 const Icon(Icons.image, size: 16, color: AppTheme.emerald),
                 const SizedBox(width: 6),
-                const Expanded(child: Text('Crop photo ready', style: TextStyle(fontSize: 12))),
+                const Expanded(
+                    child: Text('Crop photo ready',
+                        style: TextStyle(fontSize: 12))),
                 IconButton(
                   icon: const Icon(Icons.close, size: 16),
                   onPressed: () => setState(() => _attachedImagePath = null),
@@ -408,22 +450,28 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
             children: [
               IconButton(
                 icon: const Icon(Icons.camera_alt, color: AppTheme.bottleGreen),
-                onPressed: _sending ? null : () => _pickImage(ImageSource.camera),
+                onPressed:
+                    _sending ? null : () => _pickImage(ImageSource.camera),
               ),
               IconButton(
-                icon: const Icon(Icons.photo_library, color: AppTheme.bottleGreen),
-                onPressed: _sending ? null : () => _pickImage(ImageSource.gallery),
+                icon: const Icon(Icons.photo_library,
+                    color: AppTheme.bottleGreen),
+                onPressed:
+                    _sending ? null : () => _pickImage(ImageSource.gallery),
               ),
               IconButton(
-                icon: Icon(_listening ? Icons.mic : Icons.mic_none, color: _listening ? AppTheme.vermilion : AppTheme.emerald),
+                icon: Icon(_listening ? Icons.mic : Icons.mic_none,
+                    color: _listening ? AppTheme.vermilion : AppTheme.emerald),
                 onPressed: _sending ? null : _toggleMic,
               ),
               Expanded(
                 child: TextField(
                   controller: _textCtrl,
                   decoration: InputDecoration(
-                    hintText: _listening ? 'Listening...' : l10n.askAssistantHint,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    hintText:
+                        _listening ? 'Listening...' : l10n.askAssistantHint,
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
                   ),
                   onSubmitted: (_) => _send(),
                 ),
@@ -433,7 +481,11 @@ class _AssistantChatSheetState extends State<AssistantChatSheet> {
                 style: IconButton.styleFrom(backgroundColor: AppTheme.emerald),
                 onPressed: _sending ? null : () => _send(),
                 icon: _sending
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.pureWhite))
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: AppTheme.pureWhite))
                     : const Icon(Icons.send, color: AppTheme.pureWhite),
               ),
             ],

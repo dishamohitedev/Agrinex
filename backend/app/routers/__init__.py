@@ -19,3 +19,27 @@ from . import sowing
 from . import storage
 from . import today
 from . import weather_alerts
+
+__all__ = [
+    "assistant",
+    "auth",
+    "community",
+    "crop",
+    "devices",
+    "disease",
+    "disease_alert",
+    "farms",
+    "finance",
+    "harvest",
+    "irrigation",
+    "marketplace",
+    "notification",
+    "onboarding",
+    "profile",
+    "schemes",
+    "selling",
+    "sowing",
+    "storage",
+    "today",
+    "weather_alerts",
+]

@@ -69,12 +69,12 @@ class DataCollector:
         """Looks up coordinates for the given state and district, falling back to default Central India."""
         state_key = state.strip().lower()
         dist_key = district.strip().lower()
-        
+
         # Check direct match
         coords = DISTRICT_COORDINATES.get((state_key, dist_key))
         if coords:
             return coords
-            
+
         # Check if we can match by state centroid
         state_centroids = {
             "punjab": (31.14, 75.34),
@@ -94,7 +94,7 @@ class DataCollector:
         coords = state_centroids.get(state_key)
         if coords:
             return coords
-            
+
         # Default to Central India coordinates (Nagpur)
         return 21.14, 79.08
 
@@ -129,20 +129,20 @@ class DataCollector:
             if response.status_code == 200:
                 data = response.json()
                 daily = data.get("daily", {})
-                
+
                 max_temps = daily.get("temperature_2m_max", [])
                 min_temps = daily.get("temperature_2m_min", [])
                 precips = daily.get("precipitation_sum", [])
-                
+
                 if max_temps and min_temps:
                     avg_max_temp = sum(max_temps) / len(max_temps)
                     avg_min_temp = sum(min_temps) / len(min_temps)
                     weekly_rain_sum = sum(precips) if precips else 0.0
-                    
+
                     # Extrapolate weekly precipitation to seasonal scaling factors
                     # Scale weekly rain to typical crop cycle length (~100-150 days, approx 16 weeks)
                     estimated_seasonal_rainfall = weekly_rain_sum * 16.0
-                    
+
                     # Ensure estimated rainfall is within realistic bounds (not 0 if it's monsoon)
                     if estimated_seasonal_rainfall == 0.0 and season == "Kharif":
                         estimated_seasonal_rainfall = default_forecast.rainfall_mm
@@ -157,7 +157,7 @@ class DataCollector:
                     )
         except Exception as e:
             logger.warning(f"Failed to fetch weather from Open-Meteo: {e}. Using seasonal defaults.")
-            
+
         return default_forecast
 
     @classmethod
@@ -230,7 +230,7 @@ class DataCollector:
                         min_p = float(rec.get("min_price", 0))
                         max_p = float(rec.get("max_price", 0))
                         modal_p = float(rec.get("modal_price", 0))
-                        
+
                         market_prices.append(MarketPrice(
                             crop_name=rec.get("commodity", "Unknown"),
                             commodity=rec.get("commodity", "Unknown"),
@@ -243,7 +243,7 @@ class DataCollector:
                         ))
                     except (ValueError, TypeError):
                         continue
-                
+
                 # If we successfully retrieved prices, save them to the cache
                 if market_prices:
                     try:
@@ -251,7 +251,7 @@ class DataCollector:
                         if os.path.exists(cache_file):
                             with open(cache_file, "r", encoding="utf-8") as f:
                                 cache_data = json.load(f)
-                        
+
                         serialized_records = [
                             {
                                 "crop_name": p.crop_name,
@@ -274,7 +274,7 @@ class DataCollector:
                         logger.info(f"Cached fetched mandi prices for {state}, {district}")
                     except Exception as cache_write_err:
                         logger.warning(f"Failed to write mandi cache: {cache_write_err}")
-                        
+
                     return market_prices
         except Exception as e:
             logger.warning(f"Failed to query data.gov.in Agmarknet API: {e}.")
@@ -325,7 +325,7 @@ class DataCollector:
             ("Chilli", 18000.0, 24000.0, 21000.0),
             ("Potato", 800.0, 1500.0, 1200.0)
         ]
-        
+
         return [
             MarketPrice(
                 crop_name=comm,

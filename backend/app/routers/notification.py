@@ -54,12 +54,12 @@ def trigger_notification_check(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid simulated_time format. Use ISO format (e.g., YYYY-MM-DDTHH:MM:SS)."
             )
-            
+
     triggered = NotificationService.check_and_trigger_notifications(
         current_user.id, 
         simulated_time=parsed_time
     )
-    
+
     if triggered:
         return {
             "triggered": True,

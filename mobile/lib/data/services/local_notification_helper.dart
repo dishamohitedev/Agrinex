@@ -25,7 +25,8 @@ class LocalNotificationHelper {
       const androidDetails = AndroidNotificationDetails(
         'agrinex_alerts',
         'Agrinex Farm Alerts & Reminders',
-        channelDescription: 'Action reminders and nearby crop disease outbreak alerts',
+        channelDescription:
+            'Action reminders and nearby crop disease outbreak alerts',
         importance: Importance.high,
         priority: Priority.high,
       );

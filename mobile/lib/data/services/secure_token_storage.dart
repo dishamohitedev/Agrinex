@@ -25,7 +25,8 @@ class SecureTokenStorage {
   Future<String?> getRefreshToken() => _storage.read(key: _refreshKey);
   Future<String?> getUserJson() => _storage.read(key: _userJsonKey);
 
-  Future<void> saveLocale(String code) => _storage.write(key: _localeKey, value: code);
+  Future<void> saveLocale(String code) =>
+      _storage.write(key: _localeKey, value: code);
   Future<String?> getLocale() => _storage.read(key: _localeKey);
 
   Future<void> clearAll() async {

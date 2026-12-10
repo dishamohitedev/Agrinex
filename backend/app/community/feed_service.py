@@ -101,7 +101,6 @@ class FeedService:
             raise ValueError(f"Post {post_id} not found.")
 
         from datetime import datetime, timezone
-        from app.community.models import FeedPost, PostType
         from app.community.repositories.like_repository import LikeRepository
 
         # Hydrate counts

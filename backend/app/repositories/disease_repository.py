@@ -1,4 +1,3 @@
-from urllib import response
 
 from app.database.supabase import admin_supabase
 

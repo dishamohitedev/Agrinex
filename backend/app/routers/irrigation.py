@@ -18,18 +18,18 @@ router = APIRouter(
 @router.get("/status")
 def get_irrigation_status(current_user = Depends(get_current_user)):
     today_str = datetime.now().strftime("%Y-%m-%d")
-    
+
     # Check if a log exists for today
     reminder = ReminderStore.get_reminder(current_user.id, today_str)
-    
+
     if not reminder:
         try:
             # Query the scheduling pipeline for today's forecast
             result = IrrigationService.get_irrigation_schedule(current_user.id)
-            
+
             # If the calculation says to irrigate, initialize as pending, else skipped
             initial_status = "pending" if result.today.irrigate else "skipped"
-            
+
             reminder = ReminderStore.update_reminder(current_user.id, today_str, {
                 "status": initial_status,
                 "water_mm": result.today.water_mm,
@@ -50,25 +50,25 @@ def get_irrigation_status(current_user = Depends(get_current_user)):
                 "reason": f"Could not determine status: {str(e)}",
                 "error": True
             }
-            
+
     return reminder
 
 @router.post("/start")
 def start_irrigation(current_user = Depends(get_current_user)):
     today_str = datetime.now().strftime("%Y-%m-%d")
     reminder = ReminderStore.get_reminder(current_user.id, today_str)
-    
+
     if not reminder:
         # Initialize first
         get_irrigation_status(current_user)
         reminder = ReminderStore.get_reminder(current_user.id, today_str)
-        
+
     if reminder.get("status") == "skipped":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="No irrigation is scheduled for today."
         )
-        
+
     updated = ReminderStore.update_reminder(current_user.id, today_str, {
         "status": "watering",
         "started_at": datetime.now().isoformat()
@@ -79,13 +79,13 @@ def start_irrigation(current_user = Depends(get_current_user)):
 def complete_irrigation(current_user = Depends(get_current_user)):
     today_str = datetime.now().strftime("%Y-%m-%d")
     reminder = ReminderStore.get_reminder(current_user.id, today_str)
-    
+
     if not reminder or reminder.get("status") != "watering":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Irrigation pump must be started before completing."
         )
-        
+
     updated = ReminderStore.update_reminder(current_user.id, today_str, {
         "status": "completed",
         "completed_at": datetime.now().isoformat()
@@ -140,27 +140,27 @@ def get_water_savings(current_user = Depends(get_current_user)):
         profile = OnboardingRepository.get_profile(current_user.id) or {}
     except Exception:
         profile = {}
-        
+
     farm_size = float(profile.get("farm_size") if profile.get("farm_size") is not None else 1.0)
     reminders = ReminderStore.get_all_reminders(current_user.id)
-    
+
     daily_records = []
     total_savings_mm = 0.0
     total_savings_liters = 0.0
     total_runs_optimized = 0
-    
+
     BASELINE_MM = 6.0
     LITERS_PER_ACRE_MM = 4046.86
-    
+
     # Take the last 7 logged days
     recent_logs = sorted(reminders, key=lambda x: x.get("date", ""), reverse=True)[:7]
     # Sort chronologically (oldest to newest) for left-to-right plotting
     recent_logs.reverse()
-    
+
     for run in recent_logs:
         status_str = run.get("status", "pending")
         actual_mm = float(run.get("water_mm") if run.get("water_mm") is not None else 0.0)
-        
+
         if status_str == "completed":
             savings_mm = max(0.0, BASELINE_MM - actual_mm)
             total_runs_optimized += 1
@@ -171,9 +171,9 @@ def get_water_savings(current_user = Depends(get_current_user)):
         else:
             # Pending or active watering run - no finalized savings logged yet
             savings_mm = 0.0
-            
+
         savings_liters = savings_mm * farm_size * LITERS_PER_ACRE_MM
-        
+
         daily_records.append(WaterSavingsRecord(
             date=run.get("date", ""),
             baseline_mm=BASELINE_MM,
@@ -182,10 +182,10 @@ def get_water_savings(current_user = Depends(get_current_user)):
             savings_liters=round(savings_liters, 1),
             status=status_str
         ))
-        
+
         total_savings_mm += savings_mm
         total_savings_liters += savings_liters
-        
+
     return WaterSavingsResponse(
         daily_records=daily_records,
         total_savings_mm=round(total_savings_mm, 2),

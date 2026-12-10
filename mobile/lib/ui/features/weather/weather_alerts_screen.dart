@@ -35,8 +35,10 @@ class _WeatherAlertsScreenState extends State<WeatherAlertsScreen> {
     try {
       final sync = context.read<OfflineSyncRepository>();
       final wx = await sync.fetchWithCache('weather_alerts', '/weather-alerts');
-      final prefs = await sync.fetchWithCache('alert_prefs', '/weather-alerts/preferences');
-      final ins = await sync.fetchWithCache('insurance_info', '/weather-alerts/insurance');
+      final prefs = await sync.fetchWithCache(
+          'alert_prefs', '/weather-alerts/preferences');
+      final ins = await sync.fetchWithCache(
+          'insurance_info', '/weather-alerts/insurance');
       if (mounted) {
         setState(() {
           _wx = wx;
@@ -53,7 +55,9 @@ class _WeatherAlertsScreenState extends State<WeatherAlertsScreen> {
 
   Future<void> _togglePref(String key, bool val) async {
     setState(() => _prefs?[key] = val);
-    await context.read<ApiClient>().put('/weather-alerts/preferences', body: {key: val});
+    await context
+        .read<ApiClient>()
+        .put('/weather-alerts/preferences', body: {key: val});
   }
 
   @override
@@ -88,31 +92,39 @@ class _WeatherAlertsScreenState extends State<WeatherAlertsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text((a['title'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.vermilion)),
+                        Text((a['title'] ?? '').toString(),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.vermilion)),
                         const SizedBox(height: 4),
                         Text((a['message'] ?? '').toString()),
                         const SizedBox(height: 4),
-                        Text('What to do: ${a['action_advice']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        Text('What to do: ${a['action_advice']}',
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w700)),
                       ],
                     ),
                   ),
                 );
               }),
             const SizedBox(height: 12),
-            Text('7-Day Forecast', style: Theme.of(context).textTheme.titleMedium),
+            Text('7-Day Forecast',
+                style: Theme.of(context).textTheme.titleMedium),
             ...forecast.map((raw) {
               final d = raw as Map<String, dynamic>;
               return Card(
                 child: ListTile(
                   title: Text('${d['date']}'),
-                  subtitle: Text('Temp: ${d['temp_min']}° - ${d['temp_max']}°C | Humidity: ${d['relative_humidity']}%'),
+                  subtitle: Text(
+                      'Temp: ${d['temp_min']}° - ${d['temp_max']}°C | Humidity: ${d['relative_humidity']}%'),
                   trailing: Text('${d['precipitation']} mm'),
                 ),
               );
             }),
             if (_prefs != null) ...[
               const SizedBox(height: 14),
-              Text(l10n.alertPrefsTitle, style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.alertPrefsTitle,
+                  style: Theme.of(context).textTheme.titleMedium),
               SwitchListTile(
                 title: const Text('Heavy Rain Alerts'),
                 value: _prefs!['heavy_rain'] == true,
@@ -131,14 +143,17 @@ class _WeatherAlertsScreenState extends State<WeatherAlertsScreen> {
             ],
             if (_insurance != null) ...[
               const SizedBox(height: 14),
-              Text(l10n.insuranceInfoTitle, style: Theme.of(context).textTheme.titleMedium),
-              Text((_insurance!['disclaimer'] ?? '').toString(), style: const TextStyle(fontSize: 12)),
+              Text(l10n.insuranceInfoTitle,
+                  style: Theme.of(context).textTheme.titleMedium),
+              Text((_insurance!['disclaimer'] ?? '').toString(),
+                  style: const TextStyle(fontSize: 12)),
               ...((_insurance!['schemes'] as List<dynamic>?) ?? []).map((raw) {
                 final s = raw as Map<String, dynamic>;
                 return Card(
                   child: ListTile(
                     title: Text((s['name'] ?? '').toString()),
-                    subtitle: Text('${s['premium_rates']}\nDeadlines: ${s['typical_deadlines']}\nHelpline: ${s['helpline']}'),
+                    subtitle: Text(
+                        '${s['premium_rates']}\nDeadlines: ${s['typical_deadlines']}\nHelpline: ${s['helpline']}'),
                   ),
                 );
               }),

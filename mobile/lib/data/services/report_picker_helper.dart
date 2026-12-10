@@ -15,7 +15,9 @@ class ReportPickerHelper {
       return result?.files.single.path;
     }
     final picked = await ImagePicker().pickImage(
-      source: source == ReportPickSource.camera ? ImageSource.camera : ImageSource.gallery,
+      source: source == ReportPickSource.camera
+          ? ImageSource.camera
+          : ImageSource.gallery,
       imageQuality: 80,
       maxWidth: 1600,
     );
@@ -36,7 +38,9 @@ class ReportPickerHelper {
     );
     if (res is! Map<String, dynamic> || res['is_soil_report'] != true) {
       final detail = res is Map<String, dynamic>
-          ? (res['reason'] ?? res['message'] ?? res['detail'] ?? '').toString().trim()
+          ? (res['reason'] ?? res['message'] ?? res['detail'] ?? '')
+              .toString()
+              .trim()
           : '';
       throw ApiException(
         422,

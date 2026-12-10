@@ -23,15 +23,15 @@ class SeasonRule(CropRule):
     def evaluate(self, crop: CropRecord, context: RecommendationContext) -> bool:
         crop_season = crop.season.strip().lower()
         curr_season = context.season.current_season.strip().lower()
-        
+
         # Annual or Perennial crops can be grown all year round
         if crop_season in ["annual", "perennial"]:
             return True
-            
+
         # Match exact season
         if crop_season == curr_season:
             return True
-            
+
         # Optional: Match growth season strings if season didn't match directly
         crop_growth = crop.growth_season.strip().lower()
         if crop_growth == "all season":
@@ -49,11 +49,11 @@ class SeasonRule(CropRule):
 def is_soil_compatible(farmer_soil: str, compatible_soils: List[str]) -> bool:
     farmer_soil = farmer_soil.strip().lower()
     compatible_soils = [s.strip().lower() for s in compatible_soils]
-    
+
     # 1. Direct Match
     if farmer_soil in compatible_soils:
         return True
-        
+
     # 2. Token/Keyword Mapping for common frontend values
     farmer_tokens = []
     if "black" in farmer_soil:
@@ -71,16 +71,16 @@ def is_soil_compatible(farmer_soil: str, compatible_soils: List[str]) -> bool:
         farmer_tokens.append("alluvial")
     if "loam" in farmer_soil:
         farmer_tokens.append("loamy")
-        
+
     for token in farmer_tokens:
         if token in compatible_soils:
             return True
-            
+
     # 3. Substring check fallback
     for comp in compatible_soils:
         if comp in farmer_soil or farmer_soil in comp:
             return True
-            
+
     return False
 
 
@@ -92,11 +92,11 @@ class SoilRule(CropRule):
 class IrrigationRule(CropRule):
     def evaluate(self, crop: CropRecord, context: RecommendationContext) -> bool:
         farmer_irrigation = context.profile.irrigation.strip().lower()
-        
+
         # Rainfed farms cannot support crops with High water requirements
         if "rainfed" in farmer_irrigation and crop.water_requirement.strip().lower() == "high":
             return False
-            
+
         return True
 
 
@@ -104,13 +104,13 @@ class TemperatureRule(CropRule):
     def evaluate(self, crop: CropRecord, context: RecommendationContext) -> bool:
         forecast_min = context.weather.temp_min
         forecast_max = context.weather.temp_max
-        
+
         # Binary bounds checking:
         # If the forecasted high is below the crop's required minimum,
         # or the forecasted low is above the crop's absolute maximum, the crop fails.
         if forecast_max < crop.ideal_temp_min or forecast_min > crop.ideal_temp_max:
             return False
-            
+
         return True
 
 
@@ -118,13 +118,13 @@ class RainfallRule(CropRule):
     def evaluate(self, crop: CropRecord, context: RecommendationContext) -> bool:
         farmer_irrigation = context.profile.irrigation.strip().lower()
         forecast_rainfall = context.weather.rainfall_mm
-        
+
         # If the farm is purely rainfed, check if rainfall is completely insufficient
         # E.g. if forecasted rainfall is less than 30% of the crop's ideal requirement, it cannot survive
         if "rainfed" in farmer_irrigation:
             if forecast_rainfall < crop.ideal_rainfall_mm * 0.3:
                 return False
-                
+
         # Excessive rainfall check (all farms):
         # If expected rainfall is extremely high (e.g. > 3.0x crop's ideal requirement),
         # it will cause flood/waterlogging for delicate crops like spices, pulses, or cumin.
@@ -132,7 +132,7 @@ class RainfallRule(CropRule):
         if forecast_rainfall > crop.ideal_rainfall_mm * 3.0:
             if crop.crop_type.strip().lower() in ["pulse", "spice"]:
                 return False
-                
+
         return True
 
 

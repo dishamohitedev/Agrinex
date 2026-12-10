@@ -1,4 +1,3 @@
-import pytest
 from unittest.mock import patch, MagicMock
 
 from app.recommendation.models import (
@@ -16,8 +15,7 @@ from app.recommendation.rule_engine import (
     SoilRule,
     IrrigationRule,
     TemperatureRule,
-    RainfallRule,
-    RuleEngine
+    RainfallRule
 )
 from app.recommendation.scorers.soil_scorer import SoilScorer
 from app.recommendation.scorers.weather_scorer import WeatherScorer
@@ -119,16 +117,16 @@ def create_dummy_context(
 # --- Rule Engine Tests ---
 def test_season_rule():
     rule = SeasonRule()
-    
+
     # Correct season: Kharif crop in Kharif season -> True
     crop = create_dummy_crop(season="Kharif", growth_season="Monsoon")
     context = create_dummy_context(season_name="Kharif")
     assert rule.evaluate(crop, context) is True
-    
+
     # Mismatch season: Rabi crop in Kharif season -> False
     crop_rabi = create_dummy_crop(season="Rabi", growth_season="Winter")
     assert rule.evaluate(crop_rabi, context) is False
-    
+
     # Annual crop in Kharif season -> True
     crop_annual = create_dummy_crop(season="Annual", growth_season="All Season")
     assert rule.evaluate(crop_annual, context) is True
@@ -136,7 +134,7 @@ def test_season_rule():
 
 def test_soil_rule():
     rule = SoilRule()
-    
+
     # Rice maps to ['Alluvial', 'Clayey', 'Loamy', 'Red']. Black soil is not in it -> False
     crop = create_dummy_crop(crop_name="Rice - Naveen")
     context_black = create_dummy_context(soil_type="Black")
@@ -149,7 +147,7 @@ def test_soil_rule():
 
 def test_irrigation_rule():
     rule = IrrigationRule()
-    
+
     # Rainfed farm + High water requirement crop -> False
     crop_high = create_dummy_crop(water_req="High")
     context_rainfed = create_dummy_context(irrigation="Rainfed")
@@ -162,7 +160,7 @@ def test_irrigation_rule():
 
 def test_temperature_rule():
     rule = TemperatureRule()
-    
+
     # Crop ideal temp is 21 - 35. Forecast max is 40 -> True (it doesn't exceed completely)
     # Forecast min is 22, max is 32. Fully inside -> True
     crop = create_dummy_crop(temp_min=20, temp_max=35)
@@ -176,7 +174,7 @@ def test_temperature_rule():
 
 def test_rainfall_rule():
     rule = RainfallRule()
-    
+
     # Rainfed farm + low rain (100mm) for a high-rain crop (1200mm) -> False (under-watered)
     crop = create_dummy_crop(rainfall=1200)
     context_dry = create_dummy_context(irrigation="Rainfed", rainfall=100.0)
@@ -192,7 +190,7 @@ def test_rainfall_rule():
 def test_soil_scorer():
     crop = create_dummy_crop(crop_name="Rice - Naveen")
     # Rice soil mapping: ["Alluvial", "Clayey", "Loamy", "Red"]
-    
+
     # Primary soil match (index 0) gets 100
     context_1 = create_dummy_context(soil_type="Alluvial")
     assert SoilScorer.score(crop, context_1) == 100.0
@@ -204,7 +202,7 @@ def test_soil_scorer():
 
 def test_weather_scorer():
     crop = create_dummy_crop(temp_min=20, temp_max=30, rainfall=1000)
-    
+
     # Perfect weather: min=22, max=28, rain=1000 (ratio=1.0) -> 100
     context = create_dummy_context(temp_min=22.0, temp_max=28.0, rainfall=1000.0, irrigation="Drip")
     assert WeatherScorer.score(crop, context) == 100.0
@@ -218,7 +216,7 @@ def test_weather_scorer():
 
 def test_water_scorer():
     crop_medium = create_dummy_crop(water_req="Medium")
-    
+
     # Drip + Medium water crop -> 95
     context_drip = create_dummy_context(irrigation="Drip")
     assert WaterScorer.score(crop_medium, context_drip) == 95.0
@@ -230,7 +228,7 @@ def test_water_scorer():
 
 def test_season_scorer():
     crop_kharif = create_dummy_crop(season="Kharif")
-    
+
     # Kharif crop, month 7 (July) -> 100.0
     context_july = create_dummy_context(month=7)
     assert SeasonScorer.score(crop_kharif, context_july) == 100.0
@@ -242,7 +240,7 @@ def test_season_scorer():
 
 def test_market_scorer():
     crop = create_dummy_crop(crop_name="Rice - Naveen")
-    
+
     # Matching mandi price modal = 2250, baseline Rice = 2200. Ratio = 2250/2200 = 1.0227
     # Score = 75 + (1.0227 - 1) * 100 = 77.3
     context = create_dummy_context()
@@ -253,7 +251,7 @@ def test_risk_scorer():
     crop_cereal = create_dummy_crop(crop_type="Cereal")
     # Set forecast max temp to 28 so it is not within 3 degrees of crop's ideal_temp_max (35)
     context = create_dummy_context(temp_max=28.0)
-    
+
     # Cereal sturdy crop -> base 95 (no temperature proximity stress)
     assert RiskScorer.score(crop_cereal, context) == 95.0
 
@@ -296,7 +294,7 @@ def test_ranking_engine():
     ]
 
     top_5 = RankingEngine.rank_crops(scored)
-    
+
     # Should only return 5 crops, sorting descending by score, tie-break by name
     assert len(top_5) == 5
     assert top_5[0].crop.crop_name == "Crop D"  # Score 95
@@ -315,13 +313,13 @@ def test_pipeline_integration(mock_collector):
         create_dummy_crop(crop_name="Wheat - HD2967", season="Rabi", crop_type="Cereal", growth_season="Winter")
     ]
     context = create_dummy_context(soil_type="Alluvial", season_name="Kharif")
-    
+
     mock_collector.collect_context.return_value = context
     mock_collector.fetch_all_crops.return_value = crop_list
 
     service = RecommendationService()
     response = service.generate_recommendations("farmer-123")
-    
+
     assert response.farmer_id == "farmer-123"
     # Rice is Kharif, Wheat is Rabi. Kharif context -> only Rice survives.
     assert len(response.recommendations) == 1
@@ -337,14 +335,14 @@ def test_gemini_service_local_fallback():
     service = GeminiService()
     crop = create_dummy_crop(crop_name="Rice - Naveen")
     scored = [ScoredCrop(crop=crop, scores=ScoreBreakdown(), final_score=85.0)]
-    
+
     # 1. English Fallback
     context_en = create_dummy_context(language="English")
     explanation_en = service._generate_local_fallback(scored, context_en)
     assert "Hello Rajesh Kumar" in explanation_en
     assert "Rice - Naveen" in explanation_en
     assert "weeding" in explanation_en.lower()
-    
+
     # 2. Hindi Fallback
     context_hi = create_dummy_context(language="Hindi")
     explanation_hi = service._generate_local_fallback(scored, context_hi)
@@ -381,14 +379,14 @@ def test_gemini_service_api_call_success(mock_post):
     # Force a mock API key in settings
     with patch("app.recommendation.gemini_service.settings") as mock_settings:
         mock_settings.GEMINI_API_KEY = "fake-key"
-        
+
         service = GeminiService()
         crop = create_dummy_crop(crop_name="Rice - Naveen")
         scored = [ScoredCrop(crop=crop, scores=ScoreBreakdown(), final_score=85.0)]
         context = create_dummy_context(soil_type="Alluvial")
-        
+
         explanation = service.generate_explanations(scored, context)
-        
+
         # Verify that mock API was called and response returned
         assert mock_post.called
         assert explanation == "Gemini: Rice is a great match for your Alluvial soil!"
@@ -405,14 +403,14 @@ def test_gemini_service_api_call_failure_fallback(mock_post):
     # Force a mock API key in settings
     with patch("app.recommendation.gemini_service.settings") as mock_settings:
         mock_settings.GEMINI_API_KEY = "fake-key"
-        
+
         service = GeminiService()
         crop = create_dummy_crop(crop_name="Rice - Naveen")
         scored = [ScoredCrop(crop=crop, scores=ScoreBreakdown(), final_score=85.0)]
         context = create_dummy_context(soil_type="Alluvial", language="English")
-        
+
         explanation = service.generate_explanations(scored, context)
-        
+
         # Verify that mock API was called, failed, and fell back to local generation
         assert mock_post.called
         assert "Hello Rajesh Kumar" in explanation
@@ -449,7 +447,7 @@ def test_geocode_location_failure(mock_get):
 @patch("app.recommendation.data_collector.httpx.get")
 def test_collect_context_priority(mock_get, mock_repo):
     from app.recommendation.data_collector import DataCollector
-    
+
     # Mock profile data with latitude/longitude
     mock_repo.get_profile.return_value = {
         "full_name": "Farmer Rajesh",
@@ -479,7 +477,7 @@ def test_collect_context_priority(mock_get, mock_repo):
     mock_get.return_value = mock_weather_resp
 
     context = DataCollector.collect_context("farmer-123")
-    
+
     # Assert coordinates were used directly from profile (no geocoding call)
     assert context.profile.latitude == 30.5
     assert context.profile.longitude == 75.5

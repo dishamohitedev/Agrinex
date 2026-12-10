@@ -82,7 +82,7 @@ class DiseaseAlertRepository:
             .execute()
             .data
         )
-    
+
     @staticmethod
     def get_unread_count(user_id: str):
 

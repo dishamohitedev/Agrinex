@@ -9,14 +9,14 @@ class SoilScorer:
         """
         farmer_soil = context.profile.soil_type.strip().lower()
         compatible_soils = [s.strip().lower() for s in crop.get_compatible_soil_types()]
-        
+
         if not compatible_soils:
             return 80.0  # Safe default if no soil compatibility is defined
 
         # 1. Direct Match Check
         if farmer_soil == compatible_soils[0]:
             return 100.0
-            
+
         if farmer_soil in compatible_soils:
             idx = compatible_soils.index(farmer_soil)
             return max(50.0, 100.0 - (idx * 15.0))
@@ -57,5 +57,5 @@ class SoilScorer:
                 if idx == 0:
                     return 90.0
                 return max(50.0, 90.0 - (idx * 15.0))
-            
+
         return 0.0  # Fallback if not compatible

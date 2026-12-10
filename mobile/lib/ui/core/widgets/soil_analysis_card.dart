@@ -42,7 +42,8 @@ class ReportFileThumb extends StatelessWidget {
           width: size,
           height: size,
           color: AppTheme.bone,
-          child: const Icon(Icons.description_outlined, color: AppTheme.walnutBrown),
+          child: const Icon(Icons.description_outlined,
+              color: AppTheme.walnutBrown),
         ),
       ),
     );
@@ -79,10 +80,19 @@ class SoilAnalysisSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final nutrientsRaw = analysis['nutrients'];
-    final nutrients = nutrientsRaw is Map<String, dynamic> ? nutrientsRaw : const <String, dynamic>{};
-    final summary = (analysis['summary'] ?? soilData['analysis_summary'] ?? '').toString().trim();
+    final nutrients = nutrientsRaw is Map<String, dynamic>
+        ? nutrientsRaw
+        : const <String, dynamic>{};
+    final summary = (analysis['summary'] ?? soilData['analysis_summary'] ?? '')
+        .toString()
+        .trim();
     final recsRaw = analysis['recommendations'];
-    final recs = recsRaw is List ? recsRaw.map((e) => e.toString()).where((s) => s.trim().isNotEmpty).toList() : const <String>[];
+    final recs = recsRaw is List
+        ? recsRaw
+            .map((e) => e.toString())
+            .where((s) => s.trim().isNotEmpty)
+            .toList()
+        : const <String>[];
 
     if (nutrients.isEmpty && summary.isEmpty && recs.isEmpty) {
       return const SizedBox.shrink();
@@ -103,7 +113,8 @@ class SoilAnalysisSection extends StatelessWidget {
               final status = (info['status'] ?? '').toString();
               final pct = info['percent'];
               final color = _statusColor(status);
-              final label = '${entry.key.toUpperCase()}: $status${pct != null ? ' ($pct%)' : ''}';
+              final label =
+                  '${entry.key.toUpperCase()}: $status${pct != null ? ' ($pct%)' : ''}';
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -137,22 +148,26 @@ class SoilAnalysisSection extends StatelessWidget {
         if (!compact && recs.isNotEmpty) ...[
           const SizedBox(height: 6),
           ...recs.take(3).map(
-            (tip) => Padding(
-              padding: const EdgeInsets.only(top: 3),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('• ', style: TextStyle(color: AppTheme.emerald, fontWeight: FontWeight.w900)),
-                  Expanded(
-                    child: Text(
-                      tip,
-                      style: const TextStyle(fontSize: 11.5, color: AppTheme.walnutBrown),
-                    ),
+                (tip) => Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('• ',
+                          style: TextStyle(
+                              color: AppTheme.emerald,
+                              fontWeight: FontWeight.w900)),
+                      Expanded(
+                        child: Text(
+                          tip,
+                          style: const TextStyle(
+                              fontSize: 11.5, color: AppTheme.walnutBrown),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
         ],
       ],
     );
@@ -190,7 +205,9 @@ class ReportPreviewTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isPdfReportPath(filePath) ? 'Verified PDF: $fileName' : 'Verified Soil Report',
+                  isPdfReportPath(filePath)
+                      ? 'Verified PDF: $fileName'
+                      : 'Verified Soil Report',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -212,7 +229,8 @@ class ReportPreviewTile extends StatelessWidget {
           ),
           if (onRemove != null)
             IconButton(
-              icon: const Icon(Icons.close, size: 18, color: AppTheme.walnutBrown),
+              icon: const Icon(Icons.close,
+                  size: 18, color: AppTheme.walnutBrown),
               onPressed: onRemove,
             ),
         ],

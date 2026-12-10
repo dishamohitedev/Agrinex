@@ -20,7 +20,8 @@ void main() {
 
   final tokenStorage = SecureTokenStorage();
   final apiClient = ApiClient(tokenStorage: tokenStorage);
-  final authController = AuthController(apiClient: apiClient, tokenStorage: tokenStorage);
+  final authController =
+      AuthController(apiClient: apiClient, tokenStorage: tokenStorage);
   final syncRepo = OfflineSyncRepository(apiClient: apiClient);
 
   runApp(
@@ -61,7 +62,8 @@ class _AgrinexAppState extends State<AgrinexApp> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
     final localeCode = auth.localeCode;
-    final showAssistant = auth.user != null && auth.user!.isProfileComplete && !auth.isLoading;
+    final showAssistant =
+        auth.user != null && auth.user!.isProfileComplete && !auth.isLoading;
 
     return MaterialApp.router(
       title: 'Agrinex',
@@ -84,8 +86,15 @@ class _AgrinexAppState extends State<AgrinexApp> {
         return AnimatedBuilder(
           animation: _router.routerDelegate,
           builder: (context, _) {
-            final currentPath = _router.routerDelegate.currentConfiguration.uri.path;
-            final hasBottomBar = const {'/today', '/farm', '/crops', '/money', '/more'}.contains(currentPath);
+            final currentPath =
+                _router.routerDelegate.currentConfiguration.uri.path;
+            final hasBottomBar = const {
+              '/today',
+              '/farm',
+              '/crops',
+              '/money',
+              '/more'
+            }.contains(currentPath);
             return Stack(
               children: [
                 if (child != null) child,
@@ -101,7 +110,8 @@ class _AgrinexAppState extends State<AgrinexApp> {
                         foregroundColor: AppTheme.pureWhite,
                         tooltip: 'Agrinex AI Assistant',
                         onPressed: () {
-                          final navCtx = _router.routerDelegate.navigatorKey.currentContext;
+                          final navCtx = _router
+                              .routerDelegate.navigatorKey.currentContext;
                           if (navCtx == null) return;
                           showModalBottomSheet<void>(
                             context: navCtx,
