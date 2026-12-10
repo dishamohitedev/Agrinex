@@ -2,14 +2,15 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:beej2bazaar_mobile/l10n/app_localizations.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/offline_sync_repository.dart';
 import '../../../data/services/api_client.dart';
 import '../../../data/services/location_helper.dart';
+import '../../../data/services/report_picker_helper.dart';
 import '../../../data/services/soil_report_store.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/soil_analysis_card.dart';
 import '../../core/widgets/state_views.dart';
 
 class FarmProfileScreen extends StatefulWidget {
@@ -132,39 +133,41 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
     String? modalError;
     final apiClient = context.read<ApiClient>();
 
-    Future<void> pickReportImage(
+    Future<void> pickReportFile(
       BuildContext modalCtx,
       StateSetter setModalState,
-      ImageSource source,
+      ReportPickSource source,
     ) async {
-      final picked = await ImagePicker().pickImage(
-        source: source,
-        imageQuality: 80,
-        maxWidth: 1600,
-      );
-      if (picked == null || !modalCtx.mounted) return;
+      final pickedPath = await ReportPickerHelper.pickFile(source);
+      if (pickedPath == null || !modalCtx.mounted) return;
       setModalState(() {
         validatingReport = true;
         modalError = null;
       });
       try {
-        final res = await apiClient.uploadMultipart(
-          '/farms/validate-soil-report',
-          fileField: 'file',
-          filePath: picked.path,
+        final verified = await ReportPickerHelper.verifySoilReport(
+          apiClient,
+          filePath: pickedPath,
         );
         if (!modalCtx.mounted) return;
         setModalState(() {
-          soilReportPath = picked.path;
-          extractedFromReport = res is Map<String, dynamic> ? res : null;
+          soilReportPath = pickedPath;
+          extractedFromReport = verified;
         });
       } on ApiException catch (e) {
         if (!modalCtx.mounted) return;
-        if (e.statusCode == 0 || e.statusCode == 408 || e.statusCode >= 500) {
-          setModalState(() => soilReportPath = picked.path);
-        } else {
-          setModalState(() => modalError = e.message);
-        }
+        setModalState(() {
+          soilReportPath = null;
+          extractedFromReport = null;
+          modalError = e.message;
+        });
+      } catch (_) {
+        if (!modalCtx.mounted) return;
+        setModalState(() {
+          soilReportPath = null;
+          extractedFromReport = null;
+          modalError = 'AI could not verify this file. Please upload a valid soil report image or PDF.';
+        });
       } finally {
         if (modalCtx.mounted) {
           setModalState(() => validatingReport = false);
@@ -351,19 +354,29 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         child: OutlinedButton.icon(
                           onPressed: validatingReport
                               ? null
-                              : () => pickReportImage(ctx, setModalState, ImageSource.camera),
-                          icon: const Icon(Icons.photo_camera, size: 18),
-                          label: const Text('Camera'),
+                              : () => pickReportFile(ctx, setModalState, ReportPickSource.camera),
+                          icon: const Icon(Icons.photo_camera, size: 17),
+                          label: const Text('Camera', overflow: TextOverflow.ellipsis),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: validatingReport
                               ? null
-                              : () => pickReportImage(ctx, setModalState, ImageSource.gallery),
-                          icon: const Icon(Icons.photo_library, size: 18),
-                          label: const Text('Gallery'),
+                              : () => pickReportFile(ctx, setModalState, ReportPickSource.gallery),
+                          icon: const Icon(Icons.photo_library, size: 17),
+                          label: const Text('Gallery', overflow: TextOverflow.ellipsis),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: validatingReport
+                              ? null
+                              : () => pickReportFile(ctx, setModalState, ReportPickSource.pdf),
+                          icon: const Icon(Icons.picture_as_pdf, size: 17),
+                          label: const Text('PDF', overflow: TextOverflow.ellipsis),
                         ),
                       ),
                     ],
@@ -374,38 +387,28 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                       children: [
                         SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
                         SizedBox(width: 8),
-                        Text('Verifying soil report with AI...', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        Expanded(
+                          child: Text(
+                            'Analyzing & verifying soil report with AI...',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                        ),
                       ],
                     ),
                   ],
                   if (soilReportPath != null && File(soilReportPath!).existsSync()) ...[
                     const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppTheme.emerald.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: Image.file(File(soilReportPath!), width: 40, height: 40, fit: BoxFit.cover),
-                          ),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'Soil report attached',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.emerald),
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.close, size: 16),
-                            onPressed: () => setModalState(() => soilReportPath = null),
-                          ),
-                        ],
-                      ),
+                    ReportPreviewTile(
+                      filePath: soilReportPath!,
+                      subtitle: extractedFromReport != null
+                          ? 'pH: ${extractedFromReport?['ph'] ?? '--'} | N: ${extractedFromReport?['n'] ?? '--'} | P: ${extractedFromReport?['p'] ?? '--'} | K: ${extractedFromReport?['k'] ?? '--'} | OC: ${extractedFromReport?['oc'] ?? '--'}%'
+                          : 'AI verified soil report',
+                      onRemove: () => setModalState(() {
+                        soilReportPath = null;
+                        extractedFromReport = null;
+                      }),
                     ),
+                    if (extractedFromReport != null) SoilAnalysisSection(soilData: extractedFromReport!, compact: true),
                   ],
                 ] else ...[
                   DropdownButtonFormField<String>(
@@ -541,6 +544,7 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                   if (res is Map<String, dynamic>) extracted = res;
                                 } catch (_) {}
                               }
+                              final resolvedAnalysis = extracted['analysis'] ?? extractedFromReport?['analysis'];
                               final soilBody = <String, dynamic>{
                                 'soil_type': (extracted['soil_type'] ?? extractedFromReport?['soil_type'] ?? 'Black').toString(),
                                 'ph': extracted['ph'] ?? extractedFromReport?['ph'],
@@ -552,15 +556,22 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                 'report_file_path': extracted['report_file_path'] ?? savedPath,
                                 'confirmed_by_farmer': true,
                               };
+                              Map<String, dynamic>? savedFromServer;
                               if (newFarmId.isNotEmpty) {
                                 try {
-                                  await api.put('/farms/$newFarmId/soil', body: soilBody);
+                                  final putRes = await api.put('/farms/$newFarmId/soil', body: soilBody);
+                                  if (putRes is Map<String, dynamic>) savedFromServer = putRes;
                                 } catch (_) {}
                               }
+                              final localCacheBody = <String, dynamic>{
+                                ...soilBody,
+                                if (savedFromServer?['analysis'] != null || resolvedAnalysis != null)
+                                  'analysis': savedFromServer?['analysis'] ?? resolvedAnalysis,
+                              };
                               await SoilReportStore.saveSoilCache(
                                 farmId: newFarmId,
                                 farmName: farmName,
-                                soilBody: soilBody,
+                                soilBody: localCacheBody,
                               );
                             } else {
                               final soilBody = <String, dynamic>{
@@ -612,11 +623,11 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
     );
   }
 
-  Future<void> _uploadSoilReport(Map<String, dynamic> farm, {ImageSource? forcedSource}) async {
+  Future<void> _uploadSoilReport(Map<String, dynamic> farm, {ReportPickSource? forcedSource}) async {
     final farmId = farm['id'].toString();
     final farmName = (farm['name'] ?? 'Farm').toString();
     final source = forcedSource ??
-        await showModalBottomSheet<ImageSource>(
+        await showModalBottomSheet<ReportPickSource>(
           context: context,
           builder: (ctx) => SafeArea(
             child: Wrap(
@@ -624,12 +635,17 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                 ListTile(
                   leading: const Icon(Icons.photo_camera, color: AppTheme.emerald),
                   title: const Text('Take Soil Report Photo'),
-                  onTap: () => Navigator.pop(ctx, ImageSource.camera),
+                  onTap: () => Navigator.pop(ctx, ReportPickSource.camera),
                 ),
                 ListTile(
                   leading: const Icon(Icons.photo_library, color: AppTheme.emerald),
-                  title: const Text('Choose from Gallery'),
-                  onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+                  title: const Text('Choose Image from Gallery'),
+                  onTap: () => Navigator.pop(ctx, ReportPickSource.gallery),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.picture_as_pdf, color: AppTheme.vermilion),
+                  title: const Text('Upload PDF Soil Report'),
+                  onTap: () => Navigator.pop(ctx, ReportPickSource.pdf),
                 ),
               ],
             ),
@@ -637,75 +653,47 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
         );
     if (source == null || !mounted) return;
 
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: source, imageQuality: 80, maxWidth: 1600);
-    if (picked == null || !mounted) return;
+    final pickedPath = await ReportPickerHelper.pickFile(source);
+    if (pickedPath == null || !mounted) return;
 
     final apiClient = context.read<ApiClient>();
     setState(() => _uploadingFarmId = farmId);
 
     try {
-      final extracted = await apiClient.uploadMultipart(
-        '/farms/$farmId/soil-report',
-        fileField: 'file',
-        filePath: picked.path,
-      ) as Map<String, dynamic>;
+      final extracted = await ReportPickerHelper.verifySoilReport(
+        apiClient,
+        filePath: pickedPath,
+        endpoint: '/farms/$farmId/soil-report',
+      );
       if (!mounted) return;
       final savedPath = await SoilReportStore.saveReportImage(
         farmId: farmId,
         farmName: farmName,
-        sourcePath: picked.path,
+        sourcePath: pickedPath,
       );
       if (!mounted) return;
       setState(() => _localReportPaths[farmId] = savedPath);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            extracted['ai_available'] == false
-                ? 'Report attached (AI verification unavailable on server). Review values below.'
-                : 'Soil report verified & uploaded! Review and save the values below.',
-          ),
+        const SnackBar(
+          content: Text('Soil report verified & analyzed by AI! Review values below.'),
           backgroundColor: AppTheme.emerald,
         ),
       );
       await _openSoilConfirmDialog(farm, extracted, previewPath: savedPath);
     } on ApiException catch (e) {
       if (!mounted) return;
-      if (e.statusCode >= 500 || e.statusCode == 404 || e.statusCode == 0 || e.statusCode == 408) {
-        final savedPath = await SoilReportStore.saveReportImage(
-          farmId: farmId,
-          farmName: farmName,
-          sourcePath: picked.path,
-        );
-        if (!mounted) return;
-        setState(() => _localReportPaths[farmId] = savedPath);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Report photo saved. Please review or enter soil values below.'),
-            backgroundColor: AppTheme.emerald,
-          ),
-        );
-        await _openSoilConfirmDialog(
-          farm,
-          {
-            ...?_soilByFarm[farmId],
-            'message': 'Your soil report photo is saved. Confirm or update the values below.',
-          },
-          previewPath: savedPath,
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.message),
-            backgroundColor: AppTheme.vermilion,
-          ),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: AppTheme.vermilion,
+          duration: const Duration(seconds: 5),
+        ),
+      );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Failed to upload soil report. Please try again.'),
+          content: Text('AI could not verify this file. Please upload a valid soil report image or PDF.'),
           backgroundColor: AppTheme.vermilion,
         ),
       );
@@ -726,7 +714,7 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
               title: const Text('Replace Photo (Camera)'),
               onTap: () {
                 Navigator.pop(ctx);
-                _uploadSoilReport(farm, forcedSource: ImageSource.camera);
+                _uploadSoilReport(farm, forcedSource: ReportPickSource.camera);
               },
             ),
             ListTile(
@@ -734,7 +722,15 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
               title: const Text('Replace Photo (Gallery)'),
               onTap: () {
                 Navigator.pop(ctx);
-                _uploadSoilReport(farm, forcedSource: ImageSource.gallery);
+                _uploadSoilReport(farm, forcedSource: ReportPickSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.picture_as_pdf, color: AppTheme.vermilion),
+              title: const Text('Replace Report (PDF)'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _uploadSoilReport(farm, forcedSource: ReportPickSource.pdf);
               },
             ),
             ListTile(
@@ -789,10 +785,18 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                 ],
               ),
             ),
-            if (hasLocalFile)
+            if (hasLocalFile && isPdfReportPath(localPath))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ReportPreviewTile(
+                  filePath: localPath,
+                  subtitle: 'Saved Soil Report PDF',
+                ),
+              )
+            else if (hasLocalFile)
               ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(ctx).size.height * 0.52,
+                  maxHeight: MediaQuery.of(ctx).size.height * 0.45,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -813,20 +817,26 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
               const Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'Report metadata is saved on your profile, but the image preview is not on this device.',
+                  'Report metadata is saved on your profile, but the file preview is not on this device.',
                   textAlign: TextAlign.center,
                 ),
               ),
             if (soil != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Text(
-                  'Soil: ${soil['soil_type'] ?? 'Black'}  •  pH: ${soil['ph'] ?? '--'} | N: ${soil['n'] ?? '--'} | P: ${soil['p'] ?? '--'} | K: ${soil['k'] ?? '--'} | OC: ${soil['oc'] ?? '--'}%',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.bottleGreen,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Soil: ${soil['soil_type'] ?? 'Black'}  •  pH: ${soil['ph'] ?? '--'} | N: ${soil['n'] ?? '--'} | P: ${soil['p'] ?? '--'} | K: ${soil['k'] ?? '--'} | OC: ${soil['oc'] ?? '--'}%',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.bottleGreen,
+                      ),
+                    ),
+                    SoilAnalysisSection(soilData: soil),
+                  ],
                 ),
               ),
             Padding(
@@ -900,15 +910,7 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                     child: Row(
                       children: [
                         if (effectivePreview != null && File(effectivePreview).existsSync()) ...[
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: Image.file(
-                              File(effectivePreview),
-                              width: 40,
-                              height: 40,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
+                          ReportFileThumb(filePath: effectivePreview, size: 40),
                           const SizedBox(width: 10),
                         ] else
                           const Padding(
@@ -917,7 +919,7 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                           ),
                         const Expanded(
                           child: Text(
-                            'Soil report attached. Verify values before saving.',
+                            'Soil report verified by AI. Review values before saving.',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -928,6 +930,7 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                       ],
                     ),
                   ),
+                SoilAnalysisSection(soilData: initial, compact: true),
                 if (initial['message'] != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -978,19 +981,30 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                         'report_file_path': initial['report_file_path'] ?? effectivePreview,
                         'confirmed_by_farmer': true,
                       };
+                      Map<String, dynamic> persisted = {
+                        ...soilBody,
+                        if (initial['analysis'] != null) 'analysis': initial['analysis'],
+                      };
                       try {
-                        await context.read<ApiClient>().put('/farms/$farmId/soil', body: soilBody);
+                        final res = await context.read<ApiClient>().put('/farms/$farmId/soil', body: soilBody);
+                        if (res is Map<String, dynamic>) {
+                          persisted = {
+                            ...res,
+                            if (res['analysis'] == null && initial['analysis'] != null)
+                              'analysis': initial['analysis'],
+                          };
+                        }
                       } catch (_) {
                         // Persist locally even if remote serverless instance lost ephemeral farm state.
                       }
                       await SoilReportStore.saveSoilCache(
                         farmId: farmId,
                         farmName: farmName,
-                        soilBody: soilBody,
+                        soilBody: persisted,
                       );
                       if (ctx.mounted) Navigator.pop(ctx);
                       if (mounted) {
-                        setState(() => _soilByFarm[farmId] = soilBody);
+                        setState(() => _soilByFarm[farmId] = persisted);
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('Soil profile saved successfully!'),
@@ -1190,6 +1204,7 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                                       'pH: ${soil['ph'] ?? '--'} | N: ${soil['n'] ?? '--'} | P: ${soil['p'] ?? '--'} | K: ${soil['k'] ?? '--'} | OC: ${soil['oc'] ?? '--'}%',
                                       style: const TextStyle(color: AppTheme.bottleGreen, fontWeight: FontWeight.w600),
                                     ),
+                                    SoilAnalysisSection(soilData: soil),
                                     if (soil['ph'] == null &&
                                         soil['n'] == null &&
                                         soil['p'] == null &&

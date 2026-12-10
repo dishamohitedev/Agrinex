@@ -38,8 +38,98 @@ def _clean_json_text(text: str) -> str:
     return cleaned
 
 
+def _to_float(val: Any) -> Optional[float]:
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return None
+
+
+def compute_soil_analysis(
+    ph: Any = None,
+    n: Any = None,
+    p: Any = None,
+    k: Any = None,
+    oc: Any = None,
+    ai_summary: Optional[str] = None,
+    recommendations: Optional[list[str]] = None,
+) -> Dict[str, Any]:
+    """Compute Indian Soil Health Card status, nutrient percentages, and recommendations."""
+    ph_val = _to_float(ph)
+    n_val = _to_float(n)
+    p_val = _to_float(p)
+    k_val = _to_float(k)
+    oc_val = _to_float(oc)
+
+    nutrients: Dict[str, Dict[str, Any]] = {}
+    auto_recs: list[str] = []
+
+    if ph_val is not None:
+        if ph_val < 5.5:
+            ph_status = "Acidic"
+            auto_recs.append("Apply agricultural lime to raise acidic soil pH closer to 6.5.")
+        elif ph_val < 6.0:
+            ph_status = "Slightly Acidic"
+        elif ph_val <= 7.5:
+            ph_status = "Optimal"
+        elif ph_val <= 8.5:
+            ph_status = "Slightly Alkaline"
+        else:
+            ph_status = "Alkaline"
+            auto_recs.append("Apply gypsum and organic compost to reduce high soil alkalinity.")
+        # Distance from ideal pH 6.75 mapped to 0-100%
+        ph_score = max(0, min(100, round(100 - abs(ph_val - 6.75) * 28)))
+        nutrients["ph"] = {"value": round(ph_val, 2), "unit": "pH", "status": ph_status, "percent": ph_score}
+
+    def _rate_macro(name: str, val: Optional[float], low: float, high: float, optimal_ref: float, unit: str, tip: str) -> None:
+        if val is None:
+            return
+        if val < low:
+            rating = "Low"
+            auto_recs.append(tip)
+        elif val <= high:
+            rating = "Optimal"
+        else:
+            rating = "High"
+        pct = max(0, min(100, round((val / optimal_ref) * 100)))
+        nutrients[name] = {"value": round(val, 2), "unit": unit, "status": rating, "percent": pct}
+
+    _rate_macro("n", n_val, 280.0, 560.0, 420.0, "kg/ha", "Nitrogen is low; split-apply urea/neem-coated urea or bio-fertilizer.")
+    _rate_macro("p", p_val, 10.0, 25.0, 20.0, "kg/ha", "Phosphorus is low; incorporate DAP or SSP near the root zone at sowing.")
+    _rate_macro("k", k_val, 108.0, 280.0, 220.0, "kg/ha", "Potassium is low; supplement with MOP (Muriate of Potash) during basal dose.")
+    _rate_macro("oc", oc_val, 0.50, 0.75, 0.75, "%", "Organic Carbon is low; add FYM, vermicompost, or green manure before sowing.")
+
+    npk_total = (n_val or 0.0) + (p_val or 0.0) + (k_val or 0.0)
+    npk_share: Optional[Dict[str, float]] = None
+    if npk_total > 0 and n_val is not None and p_val is not None and k_val is not None:
+        npk_share = {
+            "n_pct": round((n_val / npk_total) * 100, 1),
+            "p_pct": round((p_val / npk_total) * 100, 1),
+            "k_pct": round((k_val / npk_total) * 100, 1),
+        }
+
+    recs = [r for r in (recommendations or []) if isinstance(r, str) and r.strip()]
+    for tip in auto_recs:
+        if tip not in recs:
+            recs.append(tip)
+
+    summary = (ai_summary or "").strip()
+    if not summary and nutrients:
+        parts = [f"{k_name.upper()}: {info['status']}" for k_name, info in nutrients.items()]
+        summary = "Soil status — " + ", ".join(parts) + "."
+
+    return {
+        "nutrients": nutrients,
+        "npk_share_percent": npk_share,
+        "summary": summary or None,
+        "recommendations": recs[:4],
+    }
+
+
 class GeminiDiseaseService:
-    MODEL_NAME = "models/gemini-2.5-flash"
+    MODEL_NAME = "models/gemini-3.5-flash-lite"
 
     @staticmethod
     def detect_disease(
@@ -116,34 +206,18 @@ Rules:
 
     @staticmethod
     def extract_soil_report(file_bytes: bytes, mime_type: str) -> Dict[str, Any]:
-        """Verify whether the upload is a soil report and extract pH, N, P, K, and Organic Carbon."""
-        api_key = (settings.GEMINI_API_KEY or "").strip()
-        if not api_key:
-            return {
-                "extracted": False,
-                "is_soil_report": None,
-                "ai_available": False,
-                "message": "Automatic soil report reading is unavailable (GEMINI_API_KEY not set). Please enter soil values manually.",
-                "ph": None,
-                "n": None,
-                "p": None,
-                "k": None,
-                "oc": None,
-                "soil_type": None,
-                "tested_on": None,
-            }
-
+        """Strictly verify whether the upload is a soil report and extract/analyze pH, N, P, K, and OC."""
         client = _get_client()
         prompt = """
 Inspect this image or PDF carefully.
-First determine whether it is genuinely an agricultural Soil Health Card, soil lab report, or soil nutrient test document.
-Set "is_soil_report" to false if it is a selfie, person, animal, random object, crop leaf, landscape, screenshot of an app, or any non-soil-report document.
+First determine whether it is GENUINELY an agricultural Soil Health Card, soil laboratory test report, or soil nutrient analysis document.
+Set "is_soil_report" to false if it is a selfie, person, animal, random object, crop leaf, landscape, chat/app screenshot, invoice/receipt, blurred unreadable photo, or any document that is NOT a soil test report.
 
-Respond ONLY with valid JSON in this exact shape (use null for any field not clearly visible):
+Respond ONLY with valid JSON in this exact shape (use null for any value not clearly visible):
 {
-  "is_soil_report": true,
+  "is_soil_report": false,
   "reason": "",
-  "extracted": true,
+  "extracted": false,
   "ph": null,
   "n": null,
   "p": null,
@@ -151,17 +225,22 @@ Respond ONLY with valid JSON in this exact shape (use null for any field not cle
   "oc": null,
   "soil_type": null,
   "tested_on": null,
+  "analysis_summary": "",
+  "recommendations": [""],
   "notes": ""
 }
 Rules:
-- is_soil_report: boolean
-- reason: short explanation if is_soil_report is false
+- is_soil_report: boolean (ONLY true if this is clearly an authentic soil test report or Soil Health Card; otherwise false)
+- reason: short farmer-friendly explanation if is_soil_report is false
+- extracted: true only if is_soil_report is true and at least one value or soil parameter was read
 - ph: float (0-14)
-- n, p, k: numeric kg/ha values if present
-- oc: organic carbon % float
+- n, p, k: numeric kg/ha values if present (if reported in %, ppm, or mg/kg, convert if standard or still extract the visible numeric value)
+- oc: Organic Carbon percentage (%) as float
 - soil_type: one of Black, Alluvial, Red, Loamy, Clayey, Sandy if clearly stated, else null
 - tested_on: YYYY-MM-DD string if visible, else null
-- Never guess illegible numbers; return null so the farmer can confirm and edit.
+- analysis_summary: 1-2 sentences analyzing the soil pH, N, P, K, and OC levels/percentages when is_soil_report is true
+- recommendations: 2-3 concise practical soil/fertilizer improvement tips based on the report
+- Never guess illegible numbers; return null for unclear values so the farmer can confirm and edit.
 """
         try:
             response = client.models.generate_content(
@@ -175,22 +254,26 @@ Rules:
                 ],
             )
             parsed = json.loads(_clean_json_text(response.text or "{}"))
-            parsed.setdefault("is_soil_report", True)
-            parsed.setdefault("extracted", True)
-            parsed["ai_available"] = True
-            return parsed
+        except HTTPException:
+            raise
         except Exception as exc:
             logger.warning("Gemini soil report extraction failed: %s", exc)
-            return {
-                "extracted": False,
-                "is_soil_report": None,
-                "ai_available": False,
-                "message": "Could not read soil report automatically. Please enter soil values manually.",
-                "ph": None,
-                "n": None,
-                "p": None,
-                "k": None,
-                "oc": None,
-                "soil_type": None,
-                "tested_on": None,
-            }
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="AI could not analyze this file right now. Please upload a clear soil report image or PDF and try again.",
+            ) from exc
+
+        is_report = parsed.get("is_soil_report") is True
+        parsed["is_soil_report"] = is_report
+        parsed["ai_available"] = True
+        if is_report:
+            parsed["analysis"] = compute_soil_analysis(
+                ph=parsed.get("ph"),
+                n=parsed.get("n"),
+                p=parsed.get("p"),
+                k=parsed.get("k"),
+                oc=parsed.get("oc"),
+                ai_summary=parsed.get("analysis_summary"),
+                recommendations=parsed.get("recommendations"),
+            )
+        return parsed

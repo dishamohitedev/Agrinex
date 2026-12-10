@@ -8,7 +8,7 @@ from fastapi import HTTPException, status
 
 from app.database.supabase import admin_supabase
 from app.repositories.profile_repository import ProfileRepository
-from app.services.gemini_disease_service import GeminiDiseaseService
+from app.services.gemini_disease_service import GeminiDiseaseService, compute_soil_analysis
 
 logger = logging.getLogger(__name__)
 
@@ -193,6 +193,18 @@ class FarmService:
         return {"message": "Farm deleted"}
 
     @staticmethod
+    def _with_analysis(record: Dict[str, Any]) -> Dict[str, Any]:
+        enriched = dict(record)
+        enriched["analysis"] = compute_soil_analysis(
+            ph=record.get("ph"),
+            n=record.get("n"),
+            p=record.get("p"),
+            k=record.get("k"),
+            oc=record.get("oc"),
+        )
+        return enriched
+
+    @staticmethod
     def get_soil_profile(user_id: str, farm_id: str) -> Dict[str, Any]:
         FarmService.get_farm(user_id, farm_id)
         try:
@@ -206,14 +218,14 @@ class FarmService:
                 .execute()
             )
             if res.data:
-                return res.data[0]
+                return FarmService._with_analysis(res.data[0])
         except Exception as exc:
             logger.debug("Supabase soil_profiles get fallback: %s", exc)
 
         if farm_id in _LOCAL_SOILS:
-            return _LOCAL_SOILS[farm_id]
+            return FarmService._with_analysis(_LOCAL_SOILS[farm_id])
 
-        return {
+        return FarmService._with_analysis({
             "farm_id": farm_id,
             "user_id": user_id,
             "soil_type": "Black",
@@ -227,13 +239,26 @@ class FarmService:
             "report_file_path": None,
             "tested_on": None,
             "confirmed_by_farmer": False,
-        }
+        })
 
     @staticmethod
     def upsert_soil_profile(user_id: str, farm_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
         FarmService.get_farm(user_id, farm_id)
+        allowed_cols = {
+            "soil_type",
+            "previous_crop",
+            "ph",
+            "n",
+            "p",
+            "k",
+            "oc",
+            "source",
+            "report_file_path",
+            "tested_on",
+            "confirmed_by_farmer",
+        }
         record = {
-            **data,
+            **{k: v for k, v in data.items() if k in allowed_cols},
             "farm_id": farm_id,
             "user_id": user_id,
             "updated_at": datetime.now(timezone.utc).isoformat(),
@@ -258,17 +283,17 @@ class FarmService:
                     .execute()
                 )
                 if res.data:
-                    return res.data[0]
+                    return FarmService._with_analysis(res.data[0])
             else:
                 record["id"] = str(uuid.uuid4())
                 res = admin_supabase.table("soil_profiles").insert(record).execute()
                 if res.data:
-                    return res.data[0]
+                    return FarmService._with_analysis(res.data[0])
         except Exception as exc:
             logger.debug("Supabase soil_profiles upsert fallback: %s", exc)
 
         _LOCAL_SOILS[farm_id] = record
-        return record
+        return FarmService._with_analysis(record)
 
     @staticmethod
     def validate_and_extract_soil_report(
@@ -276,12 +301,12 @@ class FarmService:
         content_type: str,
     ) -> Dict[str, Any]:
         extracted = GeminiDiseaseService.extract_soil_report(file_bytes, content_type)
-        if extracted.get("is_soil_report") is False:
+        if extracted.get("is_soil_report") is not True:
             reason = (extracted.get("reason") or "").strip()
             detail = (
                 f"Not a valid soil report: {reason}"
                 if reason
-                else "This image does not appear to be a Soil Health Card or soil test report. Please upload a valid soil report."
+                else "This file does not appear to be a Soil Health Card or soil test report. Please upload a valid soil report image or PDF."
             )
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,

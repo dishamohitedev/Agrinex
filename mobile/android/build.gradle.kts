@@ -16,6 +16,13 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 subprojects {
+    if (project.name == "file_picker") {
+        project.afterEvaluate {
+            project.extensions.findByType(com.android.build.gradle.LibraryExtension::class.java)?.compileSdk = 36
+        }
+    }
+}
+subprojects {
     project.evaluationDependsOn(":app")
 }
 

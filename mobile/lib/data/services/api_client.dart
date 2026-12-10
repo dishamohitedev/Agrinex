@@ -165,7 +165,7 @@ class ApiClient {
       );
     }
     try {
-      final streamed = await request.send().timeout(const Duration(seconds: 25));
+      final streamed = await request.send().timeout(const Duration(seconds: 45));
       final response = await http.Response.fromStream(streamed);
       return _decodeOrThrow(response);
     } on TimeoutException {

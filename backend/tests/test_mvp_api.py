@@ -95,6 +95,55 @@ def test_farms_and_soil_flow(authed_client):
         )
         assert soil_resp.status_code == 200
         assert soil_resp.json()["ph"] == 6.8
+        assert "analysis" in soil_resp.json()
+        assert soil_resp.json()["analysis"]["nutrients"]["n"]["status"] == "Low"
+
+
+def test_soil_report_ai_validation_and_analysis(authed_client):
+    with patch("app.services.gemini_disease_service.settings.GEMINI_API_KEY", ""):
+        missing_key_resp = authed_client.post(
+            "/api/farms/validate-soil-report",
+            files={"file": ("random.jpg", b"fakebytes", "image/jpeg")},
+        )
+        assert missing_key_resp.status_code == 503
+
+    with patch(
+        "app.services.gemini_disease_service.GeminiDiseaseService.extract_soil_report",
+        return_value={"is_soil_report": False, "reason": "Screenshot of mobile app"},
+    ):
+        reject_resp = authed_client.post(
+            "/api/farms/validate-soil-report",
+            files={"file": ("screenshot.png", b"fakebytes", "image/png")},
+        )
+        assert reject_resp.status_code == 422
+
+    with patch(
+        "app.services.gemini_disease_service.GeminiDiseaseService.extract_soil_report",
+        return_value={
+            "is_soil_report": True,
+            "extracted": True,
+            "ph": 6.9,
+            "n": 210,
+            "p": 16,
+            "k": 240,
+            "oc": 0.42,
+            "soil_type": "Black",
+            "analysis": {
+                "nutrients": {"n": {"value": 210, "status": "Low", "percent": 50}},
+                "summary": "Low nitrogen and organic carbon.",
+                "recommendations": ["Apply compost."],
+            },
+        },
+    ):
+        ok_resp = authed_client.post(
+            "/api/farms/validate-soil-report",
+            files={"file": ("report.pdf", b"%PDF-1.4", "application/pdf")},
+        )
+        assert ok_resp.status_code == 200
+        body = ok_resp.json()
+        assert body["is_soil_report"] is True
+        assert body["ph"] == 6.9
+        assert body["analysis"]["nutrients"]["n"]["status"] == "Low"
 
 
 def test_crop_planning_and_sowing_assistant(authed_client):
