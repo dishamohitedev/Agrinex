@@ -77,16 +77,16 @@ Farmers make dozens of high-stakes decisions every season: when to irrigate, wha
 
 | Layer | Technology |
 |---|---|
-| Mobile App | Flutter (Dart `>= 3.4.0`), `go_router`, `provider`, `sqflite` |
-| Web Frontend | React + TypeScript + Vite (`frontend/`) |
-| Backend / API | FastAPI (Python), deployed on Vercel |
+| Mobile App | Flutter (`Dart >= 3.4.0`), `go_router`, `provider`, `sqflite`, `flutter_secure_storage` |
+| Web Frontend | React, TypeScript, Vite, Tailwind CSS (`frontend/`) |
+| Backend / API | FastAPI (Python), Pydantic v2, Uvicorn, deployed on Vercel |
 | Database & Storage | PostgreSQL + Private Storage Buckets via Supabase (`migrations/001`–`008`) |
-| AI / Vision | Google Gemini API (`gemini-3.5-flash-lite`) for soil report, crop health, harvest & assistant |
-| Auth | Passwordless Email OTP via Supabase Auth |
-| Voice | `flutter_tts` readout and `speech_to_text` voice input (`EN` / `HI` / `MR`) |
-| Maps / Location | `geolocator` GPS + Nominatim geocoding + radius-based radar map |
+| AI / Vision | Google Gemini API (`google-genai`, `gemini-3.5-flash-lite`) for soil, disease, harvest & chat |
+| Auth | Passwordless Email OTP via Supabase Auth (6–8 digit OTP verification) |
+| Voice | `flutter_tts` readout & `speech_to_text` voice input (`EN` / `HI` / `MR`) |
+| Maps / Location | `geolocator` GPS + OpenStreetMap Nominatim reverse geocoding + custom radar map |
 | Notifications | `flutter_local_notifications` for reminders and outbreak alerts |
-| Dev tooling | Built with Google Antigravity |
+| CI & Quality | GitHub Actions (`ruff`, `pytest`, `flutter analyze`, `flutter test`), built with Google Antigravity |
 
 ---
 
