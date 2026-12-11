@@ -126,14 +126,6 @@ flutter run --dart-define=API_BASE_URL=https://agrinex-coral.vercel.app/api
 
 ---
 
-## 🗺 Roadmap
-
-- [ ] Replace seeded mandi, warehouse, and buyer data with live APIs
-- [ ] Push notifications for nearby disease outbreaks
-- [x] Offline-first caching for low-connectivity areas
-- [ ] More regional languages
-
----
 
 ## 🤝 Contributing
 
