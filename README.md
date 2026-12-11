@@ -122,7 +122,7 @@ flutter run --dart-define=API_BASE_URL=https://agrinex-coral.vercel.app/api
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key for backend operations |
 | `API_BASE_URL` | Mobile API base URL (`--dart-define=API_BASE_URL=...`, e.g. `https://agrinex-coral.vercel.app/api`) |
 
-*Never commit your real `.env` file.*
+
 
 ---
 
@@ -152,5 +152,3 @@ Distributed under the [MIT License](LICENSE).
 - **Disha Mohite** — [dishamohitedev](https://github.com/dishamohitedev)
 - **Rushikesh Shedage** — [Rushikesh45-code](https://github.com/Rushikesh45-code)
 - **Atharav Tambe** — [atharavamoltambe](https://github.com/atharavamoltambe)
-
-<div align="center">⭐ If you like this project, please give it a star.</div>
